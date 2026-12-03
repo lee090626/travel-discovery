@@ -5,14 +5,17 @@ import { AffiliateLink, Breadcrumbs, RegionStayLinks, PlaceList, SectionHeading,
 import { getAllTravelItems, getListedEventMonths, groupEventsByDate, monthLabel } from "@/lib/travel";
 import { JsonLd, listingJsonLd, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata(
-  "이번 주말 축제·행사",
-  "이번 주말에 열리는 전국 축제와 행사, 앞으로 한 달 안에 시작하는 행사를 날짜순으로 모았어요.",
-  "/events",
-);
-
 function shortDate(dateKey: string) {
   return Number(dateKey.slice(4, 6)) + "월 " + Number(dateKey.slice(6, 8)) + "일";
+}
+
+export function generateMetadata(): Metadata {
+  const { saturday, sunday } = groupEventsByDate([]);
+  return pageMetadata(
+    "이번 주말 축제 (" + shortDate(saturday) + "–" + shortDate(sunday) + ") · 전국 행사 일정",
+    "이번 주말에 열리는 전국 축제와 행사, 앞으로 한 달 안에 시작하는 행사를 날짜순으로 모았어요.",
+    "/events",
+  );
 }
 
 export default async function EventsPage() {
