@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { Breadcrumbs, PlaceList, SectionHeading, ThemePill } from "@/components/travel-ui";
+import { AffiliateLink, Breadcrumbs, PlaceList, SectionHeading, ThemePill } from "@/components/travel-ui";
 import { getAllTravelItems, getListedEventMonths, groupEventsByDate, monthLabel } from "@/lib/travel";
 import { JsonLd, listingJsonLd, pageMetadata } from "@/lib/seo";
 
@@ -43,6 +43,7 @@ export default async function EventsPage() {
         <SectionHeading title={"이번 주말 (" + shortDate(saturday) + "–" + shortDate(sunday) + ")"} description={weekend.length + "개 행사"} />
         {weekend.length ? <PlaceList items={weekend} /> : <Text as="p">이번 주말에 열리는 행사 정보가 아직 없어요.</Text>}
       </section>
+      <AffiliateLink />
       <section className="content-section last-section">
         <SectionHeading title="한 달 안에 시작하는 행사" description={nextMonth.length + "개 행사"} />
         {nextMonth.length ? <PlaceList items={nextMonth} /> : <Text as="p">한 달 안에 시작하는 행사 정보가 아직 없어요.</Text>}
