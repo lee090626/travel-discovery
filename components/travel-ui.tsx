@@ -113,6 +113,19 @@ export function ThemeCard({ theme, count, regionCount }: { theme: Theme; count: 
   );
 }
 
+export function RegionStayLinks({ regions }: { regions: { slug: string; name: string }[] }) {
+  if (!regions.length) return null;
+  return (
+    <div className="theme-pills">
+      {regions.map((region) => (
+        <Link key={region.slug} className="theme-pill" href={stayUrl(region.slug)} target="_blank" rel="sponsored nofollow noopener noreferrer" isExternalLink>
+          {region.name} 숙소 보기 (광고)
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export function ThemePill({ theme, href, label, current }: { theme?: Theme; href: string; label?: string; current?: boolean }) {
   return (
     <Link className={"theme-pill" + (current ? " is-current" : "")} href={href} aria-current={current ? "page" : undefined}>

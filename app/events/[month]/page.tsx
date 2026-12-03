@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { AffiliateLink, Breadcrumbs, PlaceList, SectionHeading } from "@/components/travel-ui";
+import { AffiliateLink, Breadcrumbs, RegionStayLinks, PlaceList, SectionHeading } from "@/components/travel-ui";
 import { getAllTravelItems, getListedEventMonths, monthLabel, REGIONS } from "@/lib/travel";
 import { JsonLd, listingJsonLd, pageMetadata } from "@/lib/seo";
 
@@ -41,6 +41,7 @@ export default async function MonthEventsPage({ params }: PageProps) {
         <section key={region.slug} className={"content-section" + (index === groups.length - 1 ? " last-section" : "")}>
           <SectionHeading title={region.name + " " + label + " 행사"} description={items.length + "개 행사"} href={"/regions/" + region.slug} linkLabel={region.name + " 여행지 보기"} />
           <PlaceList items={items} />
+          <RegionStayLinks regions={[region]} />
         </section>
       ))}
     </div>
