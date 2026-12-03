@@ -113,6 +113,19 @@ export function ThemeCard({ theme, count, regionCount }: { theme: Theme; count: 
   );
 }
 
+export function RegionStayLinks({ regions }: { regions: { slug: string; name: string }[] }) {
+  if (!regions.length) return null;
+  return (
+    <div className="theme-pills">
+      {regions.map((region) => (
+        <Link key={region.slug} className="theme-pill" href={stayUrl(region.slug)} target="_blank" rel="sponsored nofollow noopener noreferrer" isExternalLink>
+          {region.name} 숙소 보기 (광고)
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export function ThemePill({ theme, href, label, current }: { theme?: Theme; href: string; label?: string; current?: boolean }) {
   return (
     <Link className={"theme-pill" + (current ? " is-current" : "")} href={href} aria-current={current ? "page" : undefined}>
@@ -192,8 +205,8 @@ export function PlaceGallery({ item }: { item: TravelItem }) {
 
   return (
     <section className="detail-gallery" aria-label={item.title + " 사진"}>
-      {photos.slice(0, 8).map((photo, index) => (
-        <figure className="detail-photo" key={photo.url + index}>
+      {photos.slice(0, 8).map((photo) => (
+        <figure className="detail-photo" key={photo.url}>
           <div className="detail-photo-image">
             <Image
               src={photo.url}
@@ -237,8 +250,8 @@ export function Breadcrumbs({ items }: { items: { label: string; href?: string }
   return (
     <AstryxBreadcrumbs className="breadcrumbs" label="현재 위치">
       <BreadcrumbItem href="/">홈</BreadcrumbItem>
-      {items.map((item, index) => (
-        <BreadcrumbItem key={item.label + index} href={item.href} isCurrent={!item.href}>
+      {items.map((item) => (
+        <BreadcrumbItem key={item.label} href={item.href} isCurrent={!item.href}>
           {item.label}
         </BreadcrumbItem>
       ))}

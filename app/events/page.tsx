@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { AffiliateLink, Breadcrumbs, PlaceList, SectionHeading, ThemePill } from "@/components/travel-ui";
+import { AffiliateLink, Breadcrumbs, RegionStayLinks, PlaceList, SectionHeading, ThemePill } from "@/components/travel-ui";
 import { getAllTravelItems, getListedEventMonths, groupEventsByDate, monthLabel } from "@/lib/travel";
 import { JsonLd, listingJsonLd, pageMetadata } from "@/lib/seo";
 
@@ -19,6 +19,7 @@ export default async function EventsPage() {
   const items = await getAllTravelItems();
   const { saturday, sunday, weekend, nextMonth } = groupEventsByDate(items);
   const months = getListedEventMonths(items);
+  const weekendRegions = [...new Map(weekend.map((item) => [item.regionSlug, { slug: item.regionSlug, name: item.regionName }])).values()];
 
   return (
     <div className="page-container listing-page">
@@ -42,6 +43,7 @@ export default async function EventsPage() {
       <section className="content-section">
         <SectionHeading title={"이번 주말 (" + shortDate(saturday) + "–" + shortDate(sunday) + ")"} description={weekend.length + "개 행사"} />
         {weekend.length ? <PlaceList items={weekend} /> : <Text as="p">이번 주말에 열리는 행사 정보가 아직 없어요.</Text>}
+        <RegionStayLinks regions={weekendRegions} />
       </section>
       <AffiliateLink />
       <section className="content-section last-section">
