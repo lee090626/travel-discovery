@@ -115,6 +115,7 @@ export default async function PlacePage({ params }: PageProps) {
             </dl>
           </section>
           </div>
+          <AffiliateLink regionSlug={item.regionSlug} regionName={item.regionName} />
           <div className="planning-note">
             <span className="planning-note-icon"><Icon name="landmark" size={18} /></span>
             <Text as="p">방문 시간과 이용 정보는 바뀔 수 있어요. 출발 전에 원문 안내를 확인해 주세요.</Text>
@@ -136,7 +137,6 @@ export default async function PlacePage({ params }: PageProps) {
               <PlaceList items={related} />
             </section>
           ) : null}
-          <AffiliateLink regionSlug={item.regionSlug} regionName={item.regionName} />
         </div>
       </article>
     </div>
