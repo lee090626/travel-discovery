@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { region: slug } = await params;
   const region = getRegion(slug);
   if (!region) return pageMetadata("지역별 여행지", "지역별 국내 여행 정보를 둘러보세요.", "/regions");
-  return pageMetadata(region.name + " 여행지", region.summary || region.name + "에 등록된 국내 여행지를 둘러보세요.", "/regions/" + slug);
+  return pageMetadata(region.name + " 가볼만한 곳 · 여행지 추천", region.summary || region.name + "에 등록된 국내 여행지를 둘러보세요.", "/regions/" + slug);
 }
 
 export default async function RegionPage({ params }: PageProps) {
