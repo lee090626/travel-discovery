@@ -5,11 +5,11 @@ import { Text } from "@astryxdesign/core/Text";
 import Image from "next/image";
 import { Icon } from "@/components/icons";
 import { ShowMore } from "@/components/show-more";
-import type { Region, Theme, TravelItem, TravelPhoto } from "@/lib/travel";
+import type { Region, Theme, TravelItem } from "@/lib/travel";
 import { eventPeriod, getTheme } from "@/lib/travel";
 import { RENTAL_URL, stayUrl, tourOffer } from "@/lib/affiliate";
 
-function publicNuriLabel(license: TravelPhoto["license"]) {
+function publicNuriLabel(license: TravelItem["imageLicense"]) {
   return license === "Type1" ? "공공누리 제1유형" : "공공누리 제3유형";
 }
 
@@ -20,31 +20,28 @@ export function FeaturedPlace({ item }: { item: TravelItem }) {
     : undefined;
   return (
     <aside className="featured-place" aria-labelledby="featured-place-title">
-          <Heading level={2} id="featured-place-title">이번 주말 추천</Heading>
-      <Link className={"featured-image-link" + (photo ? " featured-image-licensed" : "")} href={"/places/" + item.id}>
-        <Image
-          src={photo?.url || "/images/coastline-atmosphere.webp"}
-          alt={photo ? item.title + " 한국관광공사 대표 사진" : "여행 분위기 참고용으로 생성한 동해안 해변 이미지"}
-          fill
-          priority
-          unoptimized={Boolean(photo)}
-          sizes="(max-width: 900px) 100vw, 52vw"
-        />
-        <span className="image-disclosure">
-          {photo ? "한국관광공사 · " + publicNuriLabel(photo.license) : "분위기 참고 이미지"}
-        </span>
-      </Link>
+      <Heading level={2} id="featured-place-title">추천 여행지</Heading>
+      {/* 라이선스가 확인된 사진만 쓴다. 사진이 없으면 대신할 이미지를 만들지 않는다. */}
+      {photo ? (
+        <Link className="featured-image-link featured-image-licensed" href={"/places/" + item.id}>
+          <Image
+            src={photo.url}
+            alt={item.title + " 한국관광공사 대표 사진"}
+            fill
+            priority
+            unoptimized
+            sizes="(max-width: 900px) 100vw, 52vw"
+          />
+          <span className="image-disclosure">{"한국관광공사 · " + publicNuriLabel(photo.license)}</span>
+        </Link>
+      ) : null}
       <div className="featured-place-content">
         <div>
           <Heading level={3}>{item.title}</Heading>
           <Text as="p" className="featured-place-meta">{item.regionName}{theme ? " · " + theme.name : ""}</Text>
-          <Text as="p" className="featured-image-note">
-            {photo ? "사진 제공: 한국관광공사 · " + publicNuriLabel(photo.license) : "여행지 사진이 아닌 AI 생성 이미지예요."}
-          </Text>
-          <Text as="p" className="featured-place-source">{item.sourceName}</Text>
         </div>
         <Link className="featured-place-link" href={"/places/" + item.id}>
-          여행지 보기 <Icon name="arrow" size={17} />
+          자세히 보기 <Icon name="arrow" size={17} />
         </Link>
       </div>
     </aside>
@@ -53,11 +50,13 @@ export function FeaturedPlace({ item }: { item: TravelItem }) {
 
 export function SectionHeading({
   title,
+  titleHref,
   description,
   href,
-  linkLabel = "더 둘러보기",
+  linkLabel = "전체 보기",
 }: {
   title: string;
+  titleHref?: string;
   description?: string;
   href?: string;
   linkLabel?: string;
@@ -65,7 +64,7 @@ export function SectionHeading({
   return (
     <div className="section-heading">
       <div>
-        <Heading level={2}>{title}</Heading>
+        <Heading level={2}>{titleHref ? <Link href={titleHref}>{title}</Link> : title}</Heading>
         {description ? <Text as="p">{description}</Text> : null}
       </div>
       {href ? <Link className="text-link" href={href}>{linkLabel}<Icon name="arrow" size={17} /></Link> : null}
@@ -81,7 +80,7 @@ export function RegionCard({ region, count, index = 0 }: { region: Region; count
       <span className={"region-card-tint " + TINTS[index % TINTS.length]} aria-hidden="true" />
       <span className="region-card-copy">
         <strong>{region.name}</strong>
-        <span>{count}곳 · 이 지역 여행지 보기 →</span>
+        <span>{count}곳</span>
       </span>
     </Link>
   );
@@ -94,7 +93,7 @@ export function CollectionCard({ slug, title, summary, count, index = 0 }: { slu
       <span className="region-card-copy">
         <strong>{title}</strong>
         <span>{summary}</span>
-        <span>{count}곳 · 모음 보기 →</span>
+        <span>{count}곳</span>
       </span>
     </Link>
   );
@@ -117,9 +116,10 @@ export function RegionStayLinks({ regions }: { regions: { slug: string; name: st
   if (!regions.length) return null;
   return (
     <div className="theme-pills">
+      <span className="stay-links-label">광고 · 숙소</span>
       {regions.map((region) => (
-        <Link key={region.slug} className="theme-pill" href={stayUrl(region.slug)} target="_blank" rel="sponsored nofollow noopener noreferrer" isExternalLink>
-          {region.name} 숙소 보기 (광고)
+        <Link key={region.slug} className="theme-pill" href={stayUrl(region.slug)} target="_blank" rel="sponsored nofollow noopener noreferrer" isExternalLink aria-label={region.name + " 숙소 (광고)"}>
+          {region.name}
         </Link>
       ))}
     </div>
@@ -142,7 +142,7 @@ export function RegionBanner({ title, description, count }: { title: string; des
         <Text as="p">{description}</Text>
         <span className="region-banner-count">여행지 {count}곳</span>
       </div>
-      <img className="intro-mascot" src="/mascot-map.svg" alt="지도를 펼친 뽈뽈이" width={160} height={130} />
+      <img className="intro-mascot" src="/images/mascot-map.webp" alt="지도를 펼친 뽈뽈이" width={160} height={160} />
     </header>
   );
 }
@@ -162,7 +162,7 @@ export function RegionThemeNav({ regionSlug, themes, current }: { regionSlug: st
   );
 }
 
-export function PlaceCard({ item }: { item: TravelItem }) {
+export function PlaceCard({ item, hideRegion, hideTheme }: { item: TravelItem; hideRegion?: boolean; hideTheme?: boolean }) {
   const theme = getTheme(item.themeSlug);
   const period = eventPeriod(item);
   const photo = item.imageUrl && item.imageLicense
@@ -173,21 +173,16 @@ export function PlaceCard({ item }: { item: TravelItem }) {
       <Link className="place-card-link" href={"/places/" + item.id}>
         <span className={"place-card-photo theme-" + item.themeSlug}>
           {photo ? (
-            <>
-              <Image src={photo.url} alt="" fill sizes="(max-width: 680px) 100vw, 360px" unoptimized />
-              <span className="place-card-photo-credit">
-                한국관광공사 · {photo.license === "Type1" ? "제1유형" : "제3유형"}
-              </span>
-            </>
+            <Image src={photo.url} alt="" fill sizes="(max-width: 680px) 100vw, 360px" unoptimized />
           ) : (
             <Icon name={theme?.icon || "compass"} size={34} />
           )}
         </span>
         <span className="place-card-copy">
-          {theme ? <span className="place-card-theme">{theme.name}</span> : null}
+          {theme && !hideTheme ? <span className="place-card-theme">{theme.name}</span> : null}
           <strong>{item.title}</strong>
           <span className="place-meta">
-            <span>{item.regionName}</span>
+            {hideRegion ? null : <span>{item.regionName}</span>}
             {period ? <span>{period}</span> : null}
           </span>
         </span>
@@ -202,8 +197,10 @@ export function PlaceGallery({ item }: { item: TravelItem }) {
     : undefined;
   const photos = item.photos?.length ? item.photos : cover ? [cover] : [];
   if (!photos.length) return null;
+  const licenses = [...new Set(photos.slice(0, 8).map((photo) => publicNuriLabel(photo.license)))].join(", ");
 
   return (
+    <>
     <section className="detail-gallery" aria-label={item.title + " 사진"}>
       {photos.slice(0, 8).map((photo) => (
         <figure className="detail-photo" key={photo.url}>
@@ -216,20 +213,20 @@ export function PlaceGallery({ item }: { item: TravelItem }) {
               unoptimized
             />
           </div>
-          <figcaption>
-            <span>{photo.name || item.title}</span>
-            <span>한국관광공사 · {publicNuriLabel(photo.license)}</span>
-          </figcaption>
+          {photo.name && photo.name !== item.title ? <figcaption><span>{photo.name}</span></figcaption> : null}
         </figure>
       ))}
     </section>
+    <Text as="p" className="gallery-credit">사진: 한국관광공사 · {licenses}</Text>
+    </>
   );
 }
 
-export function PlaceList({ items }: { items: TravelItem[] }) {
+// 페이지나 섹션 제목이 이미 지역·테마를 말하면 hideRegion·hideTheme로 카드마다 반복하지 않는다.
+export function PlaceList({ items, listId, hideRegion, hideTheme }: { items: TravelItem[]; listId?: string; hideRegion?: boolean; hideTheme?: boolean }) {
   return (
-    <ShowMore>
-      {items.map((item) => <PlaceCard key={item.id} item={item} />)}
+    <ShowMore listId={listId}>
+      {items.map((item) => <PlaceCard key={item.id} item={item} hideRegion={hideRegion} hideTheme={hideTheme} />)}
     </ShowMore>
   );
 }
@@ -246,12 +243,15 @@ export function SourceNote({ item }: { item: TravelItem }) {
   );
 }
 
+// 현재 페이지 이름은 바로 아래 제목에 있으므로, 상위 경로만 보여 준다. 상위 경로가 없으면 그리지 않는다.
 export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
+  const parents = items.filter((item) => item.href);
+  if (!parents.length) return null;
   return (
-    <AstryxBreadcrumbs className="breadcrumbs" label="현재 위치">
+    <AstryxBreadcrumbs className="breadcrumbs" label="상위 경로">
       <BreadcrumbItem href="/">홈</BreadcrumbItem>
-      {items.map((item) => (
-        <BreadcrumbItem key={item.label} href={item.href} isCurrent={!item.href}>
+      {parents.map((item) => (
+        <BreadcrumbItem key={item.label} href={item.href} isCurrent={false}>
           {item.label}
         </BreadcrumbItem>
       ))}
@@ -259,26 +259,28 @@ export function Breadcrumbs({ items }: { items: { label: string; href?: string }
   );
 }
 
-export function AffiliateLink({ regionSlug, regionName }: { regionSlug?: string; regionName?: string }) {
+export function AffiliateLink({ regionSlug, regionName, showStay = true }: { regionSlug?: string; regionName?: string; showStay?: boolean }) {
   const tour = tourOffer(regionSlug);
   const rel = "sponsored nofollow noopener noreferrer";
 
   return (
     <aside className="affiliate-note" aria-labelledby="affiliate-title">
       <div className="affiliate-head">
-        <img src="/mascot.svg" alt="" width={44} height={36} />
+        <img src="/images/mascot-icon.webp" alt="" width={44} height={44} />
         <Heading level={2} id="affiliate-title">뽈뽈이의 여행 준비</Heading>
       </div>
-      <Link href={stayUrl(regionSlug)} target="_blank" rel={rel} isExternalLink>
-        {regionName ? regionName + " 숙소 보기" : "숙소 보기"} <Icon name="arrow" size={17} />
-      </Link>
+      {showStay ? (
+        <Link href={stayUrl(regionSlug)} target="_blank" rel={rel} isExternalLink>
+          {regionName ? regionName + " 숙소" : "숙소"} <Icon name="arrow" size={17} />
+        </Link>
+      ) : null}
       {tour ? (
         <Link href={tour.url} target="_blank" rel={rel} isExternalLink>
           {tour.title} <Icon name="arrow" size={17} />
         </Link>
       ) : null}
       <Link href={RENTAL_URL} target="_blank" rel={rel} isExternalLink>
-        렌터카 알아보기 <Icon name="arrow" size={17} />
+        렌터카 <Icon name="arrow" size={17} />
       </Link>
       <Text as="p">광고 · 이 링크는 제휴마케팅의 일환으로, 예약 시 사이트가 일정액의 수수료를 제공받습니다.</Text>
     </aside>

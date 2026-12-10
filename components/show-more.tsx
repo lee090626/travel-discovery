@@ -1,29 +1,27 @@
 "use client";
 
 import { Children, isValidElement, useEffect, useState, type ReactNode } from "react";
+import { loadPageValue, pageKeyOf, savePageValue } from "@/components/persist";
 
-// 펼친 개수는 탭 세션에 페이지별로 기억해, 상세 페이지에 갔다가 뒤로 와도 유지한다.
-function storageKey(label: string) {
-  return "show-more:" + window.location.pathname + window.location.search + ":" + label;
+// 펼친 개수는 페이지별로 브라우저에 기억해, 뒤로 오거나 탭을 다시 열어도 유지한다.
+// 한 페이지에 목록이 여러 개면 listId로 구분해, 한 목록을 펼쳐도 다른 목록이 따라 펼쳐지지 않게 한다.
+function pageKey(listId: string) {
+  return pageKeyOf(window.location.pathname, window.location.search) + ":" + listId;
 }
 
-export function ShowMore({ children, step = 12, label = "여행지 더보기" }: { children: ReactNode; step?: number; label?: string }) {
+export function ShowMore({ children, step = 12, listId = "list" }: { children: ReactNode; step?: number; listId?: string }) {
   const items = Children.toArray(children);
   const [visible, setVisible] = useState(step);
 
   useEffect(() => {
-    try {
-      const saved = Number(sessionStorage.getItem(storageKey(label)));
-      if (saved > step) setVisible(saved);
-    } catch {}
-  }, [label, step]);
+    const saved = loadPageValue("show-more", pageKey(listId));
+    if (saved && saved > step) setVisible(saved);
+  }, [listId, step]);
 
   function showMore() {
     const next = visible + step;
     setVisible(next);
-    try {
-      sessionStorage.setItem(storageKey(label), String(next));
-    } catch {}
+    savePageValue("show-more", pageKey(listId), next);
   }
 
   // 숨긴 항목도 HTML에는 모두 남겨, 크롤러가 전체 장소 링크를 따라갈 수 있게 한다.
@@ -37,7 +35,7 @@ export function ShowMore({ children, step = 12, label = "여행지 더보기" }:
       {visible < items.length ? (
         <div className="show-more">
           <button type="button" onClick={showMore}>
-            {label} <span aria-hidden="true">↓</span>
+            {Math.min(step, items.length - visible)}개 더 보기 <span aria-hidden="true">↓</span>
           </button>
         </div>
       ) : null}

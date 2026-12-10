@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { AstryxProviders } from "@/components/astryx-providers";
+import { ScrollKeeper } from "@/components/scroll-keeper";
 import { SiteFooter, SiteHeader } from "@/components/site-shell";
 import { getSiteOrigin } from "@/lib/seo";
 import "./globals.css";
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fcfbf8",
+  themeColor: "#f4f8fc",
   width: "device-width",
   initialScale: 1,
 };
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <SiteHeader />
           <main>{children}</main>
           <SiteFooter />
+          <ScrollKeeper />
         </AstryxProviders>
       </body>
     </html>
