@@ -38,6 +38,13 @@ export default async function HomePage() {
           <Heading level={1}>이번 주말,<br />어디로 뽈뽈 가볼까요?</Heading>
           <Text as="p" className="hero-description">관광지 {placeCount.toLocaleString("ko-KR")}곳과 축제 일정을 모았어요.</Text>
           <SearchForm variant="hero" />
+          {/* 처음 온 사람이 첫 화면에서 이 사이트로 할 수 있는 일을 전부 보게 한다. */}
+          <nav className="hero-doors" aria-label="둘러보기">
+            {weekendEvents.length ? <ThemePill href="/events" label={"이번 주말 축제 " + weekendEvents.length + "개"} /> : null}
+            <ThemePill href="/regions" label={regions.length + "개 지역별로"} />
+            {themes.length ? <ThemePill href="/themes" label={themes.length + "가지 테마별로"} /> : null}
+            {collections.length ? <ThemePill href="/collections" label={"골라 둔 모음 " + collections.length + "개"} /> : null}
+          </nav>
         </div>
         {recommendation ? <FeaturedPlace item={recommendation} /> : null}
       </section>

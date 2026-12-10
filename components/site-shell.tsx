@@ -5,6 +5,7 @@ import { Icon } from "@/components/icons";
 const navigation = [
   { href: "/regions", label: "지역" },
   { href: "/themes", label: "테마" },
+  { href: "/events", label: "축제" },
   { href: "/search", label: "검색" },
 ];
 
@@ -30,10 +31,9 @@ export function SiteFooter() {
     <>
       <footer className="site-footer">
         <div className="footer-inner">
-          {/* 지역·테마·검색은 상단·하단 메뉴에 있으니, 메뉴에 없는 페이지만 둔다. */}
+          {/* 지역·테마·축제·검색은 상단·하단 메뉴에 있으니, 메뉴에 없는 페이지만 둔다. */}
           <div className="footer-links">
             <Link href="/collections">여행지 모음</Link>
-            <Link href="/events">축제·행사 일정</Link>
           </div>
           <div className="footer-notes">
             <Text as="p">운영 시간과 일정은 바뀔 수 있으니 출발 전에 공식 안내를 확인해 주세요.</Text>
@@ -45,6 +45,7 @@ export function SiteFooter() {
         <Link href="/"><Icon name="home" size={20} /><span>홈</span></Link>
         <Link href="/regions"><Icon name="pin" size={20} /><span>지역</span></Link>
         <Link href="/themes"><Icon name="compass" size={20} /><span>테마</span></Link>
+        <Link href="/events"><Icon name="calendar" size={20} /><span>축제</span></Link>
         <Link href="/search"><Icon name="search" size={20} /><span>검색</span></Link>
       </nav>
     </>
