@@ -9,7 +9,7 @@ import styles from "./astryx-search-form.module.css";
 export function SearchForm({
   initialValue = "",
   variant = "default",
-  placeholder = "지역이나 여행지를 검색해 보세요",
+  placeholder = "예: 부산, 바다, 한옥마을",
   submitLabel = "검색",
 }: {
   initialValue?: string;
@@ -25,7 +25,7 @@ export function SearchForm({
         containerClassName={styles.input}
         controlClassName={styles.control}
         type="search"
-        label="지역, 여행지, 키워드 검색"
+        label="여행지 검색"
         isLabelHidden
         value={value}
         onChange={(nextValue) => setValue(nextValue.slice(0, 80))}

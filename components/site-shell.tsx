@@ -30,16 +30,14 @@ export function SiteFooter() {
     <>
       <footer className="site-footer">
         <div className="footer-inner">
-          <Link className="brand footer-brand" href="/">
-            <img className="brand-mascot" src="/mascot.svg" alt="" width={36} height={33} /><span>뽈뽈</span>
-          </Link>
-          <Text as="p">관광 정보는 방문 전에 공식 안내에서 한 번 더 확인해 주세요.</Text>
+          {/* 지역·테마·검색은 상단·하단 메뉴에 있으니, 메뉴에 없는 페이지만 둔다. */}
           <div className="footer-links">
-            <Link href="/regions">지역별 탐색</Link>
-            <Link href="/themes">테마별 탐색</Link>
             <Link href="/collections">여행지 모음</Link>
-            <Link href="/events">이번 주말 행사</Link>
-            <Link href="/search">검색</Link>
+            <Link href="/events">축제·행사 일정</Link>
+          </div>
+          <div className="footer-notes">
+            <Text as="p">운영 시간과 일정은 바뀔 수 있으니 출발 전에 공식 안내를 확인해 주세요.</Text>
+            <Text as="p">관광 정보: 한국관광공사 TourAPI</Text>
           </div>
         </div>
       </footer>

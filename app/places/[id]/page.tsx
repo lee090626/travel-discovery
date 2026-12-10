@@ -1,16 +1,25 @@
 import type { Metadata } from "next";
+import { domainToUnicode } from "node:url";
 import { notFound } from "next/navigation";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { AffiliateLink, Breadcrumbs, CollectionCard, PlaceGallery, PlaceList, SourceNote } from "@/components/travel-ui";
-import { Icon } from "@/components/icons";
 import { ShareButton } from "@/components/share-button";
 import { getCollections } from "@/lib/collections";
 import { eventPeriod, getAllTravelItems, getTheme, getTravelItem } from "@/lib/travel";
-import { JsonLd, canonicalUrl, faqJsonLd, pageMetadata, parseUpdatedAt, placeFaq } from "@/lib/seo";
+import { JsonLd, canonicalUrl, pageMetadata, parseUpdatedAt } from "@/lib/seo";
 
 type PageProps = { params: Promise<{ id: string }> };
+
+// 링크 문구로 "홈페이지"를 한 번 더 쓰지 않고, 어디로 가는지 알 수 있는 주소를 보여 준다.
+function hostLabel(url: string) {
+  try {
+    return domainToUnicode(new URL(url).hostname).replace(/^www\./, "");
+  } catch {
+    return "바로가기";
+  }
+}
 
 export async function generateStaticParams() {
   return (await getAllTravelItems()).map((item) => ({ id: item.id }));
@@ -41,7 +50,6 @@ export default async function PlacePage({ params }: PageProps) {
   const url = canonicalUrl("/places/" + item.id);
   const isEvent = item.contentTypeId === "15";
   const isoDate = (v?: string) => (v && v.length === 8 ? v.slice(0, 4) + "-" + v.slice(4, 6) + "-" + v.slice(6, 8) : undefined);
-  const faq = placeFaq(item, theme?.name, period || undefined);
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -64,7 +72,6 @@ export default async function PlacePage({ params }: PageProps) {
         { name: item.title, path: "/places/" + item.id },
       ].map((crumb, index) => ({ "@type": "ListItem", position: index + 1, name: crumb.name, item: canonicalUrl(crumb.path) })),
     },
-    faqJsonLd(faq),
   ];
   return (
     <div className="page-container detail-page">
@@ -77,7 +84,8 @@ export default async function PlacePage({ params }: PageProps) {
       <article>
         <header className="detail-heading">
           <div className="detail-tags">
-            {item.regionName ? <span className="tag-region">{item.regionName}</span> : null}
+            {/* 지역은 바로 위 경로에 있으니, 경로에 없을 때만 태그로 보여 준다. */}
+            {item.regionName && !item.regionSlug ? <span className="tag-region">{item.regionName}</span> : null}
             {theme ? <span className="tag-theme">{theme.name}</span> : null}
             {period ? <span>{period}</span> : null}
           </div>
@@ -96,8 +104,8 @@ export default async function PlacePage({ params }: PageProps) {
                 {item.telephone ? <div><dt>문의</dt><dd>{item.telephone}</dd></div> : null}
                 {item.homepageUrl ? (
                   <div>
-                    <dt>공식 홈페이지</dt>
-                    <dd><Link href={item.homepageUrl} target="_blank" rel="noopener noreferrer" isExternalLink>홈페이지 열기</Link></dd>
+                    <dt>홈페이지</dt>
+                    <dd><Link href={item.homepageUrl} target="_blank" rel="noopener noreferrer" isExternalLink>{hostLabel(item.homepageUrl)}</Link></dd>
                   </div>
                 ) : null}
                 {item.visitInfo?.map((fact) => (
@@ -106,20 +114,8 @@ export default async function PlacePage({ params }: PageProps) {
               </dl>
             </section>
           ) : null}
-          <section className="place-facts place-faq" aria-labelledby="place-faq-title">
-            <Heading level={2} id="place-faq-title">자주 묻는 질문</Heading>
-            <dl>
-              {faq.map((entry) => (
-                <div key={entry.question}><dt>{entry.question}</dt><dd>{entry.answer}</dd></div>
-              ))}
-            </dl>
-          </section>
           </div>
           <AffiliateLink regionSlug={item.regionSlug} regionName={item.regionName} />
-          <div className="planning-note">
-            <span className="planning-note-icon"><Icon name="landmark" size={18} /></span>
-            <Text as="p">방문 시간과 이용 정보는 바뀔 수 있어요. 출발 전에 원문 안내를 확인해 주세요.</Text>
-          </div>
           <SourceNote item={item} />
           {inCollections.length ? (
             <section className="content-section" aria-labelledby="place-collections-title">
@@ -134,7 +130,7 @@ export default async function PlacePage({ params }: PageProps) {
           {related.length ? (
             <section className="content-section" aria-labelledby="place-related-title">
               <Heading level={2} id="place-related-title">{(item.regionName ? item.regionName + "의 다른 " : "다른 ") + (theme?.name || "여행지")}</Heading>
-              <PlaceList items={related} />
+              <PlaceList items={related} hideRegion={Boolean(item.regionName)} hideTheme={Boolean(theme)} />
             </section>
           ) : null}
         </div>

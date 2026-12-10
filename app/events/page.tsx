@@ -31,11 +31,11 @@ export default async function EventsPage() {
       <header className="page-intro">
         <img className="intro-mascot" src="/images/mascot.webp" alt="뽈뽈이" width={160} height={160} />
         <Heading level={1}>이번 주말엔<br />어디서 축제가 열릴까요?</Heading>
-        <Text as="p">한국관광공사 행사 정보를 매일 새로 받아 날짜순으로 정리해요. 일정은 바뀔 수 있으니 방문 전에 공식 안내를 확인해 주세요.</Text>
+        <Text as="p">한국관광공사 행사 정보를 매일 새로 받아 날짜순으로 정리해요.</Text>
       </header>
       {months.length ? (
         <nav className="content-section" aria-label="월별 행사">
-          <SectionHeading title="월별 행사 일정" />
+          <SectionHeading title="월별 일정" />
           <div className="theme-pills">
             {months.map(({ month, items: monthItems }) => (
               <ThemePill key={month} href={"/events/" + month} label={monthLabel(month) + " · " + monthItems.length + "개"} />
@@ -44,14 +44,14 @@ export default async function EventsPage() {
         </nav>
       ) : null}
       <section className="content-section">
-        <SectionHeading title={"이번 주말 (" + shortDate(saturday) + "–" + shortDate(sunday) + ")"} description={weekend.length + "개 행사"} />
-        {weekend.length ? <PlaceList items={weekend} /> : <Text as="p">이번 주말에 열리는 행사 정보가 아직 없어요.</Text>}
+        <SectionHeading title={shortDate(saturday) + "–" + shortDate(sunday)} description={weekend.length + "개"} />
+        {weekend.length ? <PlaceList items={weekend} hideTheme /> : <Text as="p">이 날짜에 열리는 행사가 아직 없어요.</Text>}
         <RegionStayLinks regions={weekendRegions} />
       </section>
-      <AffiliateLink />
+      <AffiliateLink showStay={!weekendRegions.length} />
       <section className="content-section last-section">
-        <SectionHeading title="한 달 안에 시작하는 행사" description={nextMonth.length + "개 행사"} />
-        {nextMonth.length ? <PlaceList items={nextMonth} /> : <Text as="p">한 달 안에 시작하는 행사 정보가 아직 없어요.</Text>}
+        <SectionHeading title="한 달 안에 시작" description={nextMonth.length + "개"} />
+        {nextMonth.length ? <PlaceList items={nextMonth} hideTheme /> : <Text as="p">새로 시작하는 행사가 아직 없어요.</Text>}
       </section>
     </div>
   );

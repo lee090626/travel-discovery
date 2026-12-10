@@ -24,10 +24,7 @@ export function SearchResults({ entries }: { entries: SearchEntry[] }) {
       {query ? (
         <section className="content-section search-results">
           <div className="section-heading">
-            <div>
-              <Heading level={2}>검색 결과</Heading>
-              <Text as="p">{matches.length + "곳을 찾았어요."}</Text>
-            </div>
+            <Heading level={2}>{matches.length ? matches.length + "곳을 찾았어요" : "검색 결과"}</Heading>
           </div>
           {matches.length ? (
             <ShowMore>{matches.map((entry) => <div key={entry.id} style={{ display: "contents" }}>{entry.card}</div>)}</ShowMore>
@@ -35,16 +32,14 @@ export function SearchResults({ entries }: { entries: SearchEntry[] }) {
             <div className="empty-state">
               <img className="empty-mascot" src="/images/mascot-empty.webp" alt="갸우뚱하는 뽈뽈이" width={140} height={140} />
               <strong>앗, 뽈뽈이도 못 찾았어요.</strong>
-              <Text as="p">지역이나 테마를 바꾸어 다시 찾아보세요.</Text>
+              <Text as="p">이런 검색어는 어때요?</Text>
               <div className="theme-pills">
                 {SUGGESTIONS.map((word) => <Link key={word} className="theme-pill" href={"/search?q=" + encodeURIComponent(word)}>{word}</Link>)}
               </div>
             </div>
           )}
         </section>
-      ) : (
-        <Text as="p" className="search-hint">검색어 예: 부산, 바다, 한옥마을</Text>
-      )}
+      ) : null}
     </>
   );
 }

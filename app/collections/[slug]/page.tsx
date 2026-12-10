@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { AffiliateLink, Breadcrumbs, PlaceList, SectionHeading } from "@/components/travel-ui";
+import { AffiliateLink, Breadcrumbs, PlaceList } from "@/components/travel-ui";
 import { getCollection, getCollections } from "@/lib/collections";
 import { JsonLd, listingJsonLd, pageMetadata } from "@/lib/seo";
 
@@ -35,8 +35,7 @@ export default async function CollectionPage({ params }: PageProps) {
         <Text as="p">{collection.intro}</Text>
         <Text as="p" className="collection-tip">뽈뽈이의 팁 · {collection.tip}</Text>
       </header>
-      <section className="content-section last-section">
-        <SectionHeading title={collection.title} description={items.length + "곳"} />
+      <section className="content-section last-section" aria-label={items.length + "곳"}>
         <PlaceList items={items} />
       </section>
       <AffiliateLink regionSlug={items[0]?.regionSlug} regionName={items[0]?.regionName} />

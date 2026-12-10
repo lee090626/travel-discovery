@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AffiliateLink, Breadcrumbs, PlaceList, RegionBanner, RegionThemeNav, SectionHeading } from "@/components/travel-ui";
+import { AffiliateLink, Breadcrumbs, PlaceList, RegionBanner, RegionThemeNav } from "@/components/travel-ui";
 import { getAvailableRegions, getRegion, getRegionItems, getListedThemeGroups } from "@/lib/travel";
 import { JsonLd, canonicalUrl, pageMetadata } from "@/lib/seo";
 
@@ -54,9 +54,8 @@ export default async function RegionPage({ params }: PageProps) {
       />
       <RegionThemeNav regionSlug={slug} themes={themeGroups.map((group) => group.theme)} />
 
-      <section className="content-section last-section">
-        <SectionHeading title={region.name + " 여행지"} />
-        <PlaceList items={items} />
+      <section className="content-section last-section" aria-label="장소 목록">
+        <PlaceList items={items} hideRegion />
       </section>
       <AffiliateLink regionSlug={slug} regionName={region.name} />
     </div>
