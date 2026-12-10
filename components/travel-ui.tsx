@@ -21,19 +21,20 @@ export function FeaturedPlace({ item }: { item: TravelItem }) {
   return (
     <aside className="featured-place" aria-labelledby="featured-place-title">
       <Heading level={2} id="featured-place-title">추천 여행지</Heading>
-      <Link className={"featured-image-link" + (photo ? " featured-image-licensed" : "")} href={"/places/" + item.id}>
-        <Image
-          src={photo?.url || "/images/coastline-atmosphere.webp"}
-          alt={photo ? item.title + " 한국관광공사 대표 사진" : "여행 분위기 참고용으로 생성한 동해안 해변 이미지"}
-          fill
-          priority
-          unoptimized={Boolean(photo)}
-          sizes="(max-width: 900px) 100vw, 52vw"
-        />
-        <span className="image-disclosure">
-          {photo ? "한국관광공사 · " + publicNuriLabel(photo.license) : "AI 생성 참고 이미지"}
-        </span>
-      </Link>
+      {/* 라이선스가 확인된 사진만 쓴다. 사진이 없으면 대신할 이미지를 만들지 않는다. */}
+      {photo ? (
+        <Link className="featured-image-link featured-image-licensed" href={"/places/" + item.id}>
+          <Image
+            src={photo.url}
+            alt={item.title + " 한국관광공사 대표 사진"}
+            fill
+            priority
+            unoptimized
+            sizes="(max-width: 900px) 100vw, 52vw"
+          />
+          <span className="image-disclosure">{"한국관광공사 · " + publicNuriLabel(photo.license)}</span>
+        </Link>
+      ) : null}
       <div className="featured-place-content">
         <div>
           <Heading level={3}>{item.title}</Heading>
