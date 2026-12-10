@@ -24,9 +24,9 @@ export default async function SearchPage() {
     <div className="page-container listing-page">
       <Breadcrumbs items={[{ label: "여행지 검색" }]} />
       <header className="page-intro search-intro">
-        <img className="intro-mascot" src="/mascot-search.svg" alt="돋보기를 든 뽈뽈이" width={160} height={130} />
-        <Heading level={1}>궁금한 지역이나<br />여행지를 검색해요.</Heading>
-        <Text as="p">장소명, 지역명, 관광 정보에 포함된 단어로 찾아볼 수 있어요.</Text>
+        <img className="intro-mascot" src="/images/mascot-search.webp" alt="돋보기를 든 뽈뽈이" width={160} height={160} />
+        <Heading level={1}>어디를<br />찾고 있나요?</Heading>
+        <Text as="p">장소 이름과 주소, 소개글 속 단어까지 찾아요.</Text>
       </header>
       {/* 검색어는 클라이언트에서 읽으므로, 그 전에도 검색 폼이 HTML과 첫 화면에 보이게 한다. */}
       <Suspense fallback={<><SearchForm /><Text as="p" className="search-hint">검색어 예: 부산, 바다, 한옥마을</Text></>}>

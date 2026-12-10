@@ -33,7 +33,7 @@ export function SearchResults({ entries }: { entries: SearchEntry[] }) {
             <ShowMore>{matches.map((entry) => <div key={entry.id} style={{ display: "contents" }}>{entry.card}</div>)}</ShowMore>
           ) : (
             <div className="empty-state">
-              <img className="empty-mascot" src="/mascot-empty.svg" alt="갸우뚱하는 뽈뽈이" width={140} height={114} />
+              <img className="empty-mascot" src="/images/mascot-empty.webp" alt="갸우뚱하는 뽈뽈이" width={140} height={140} />
               <strong>앗, 뽈뽈이도 못 찾았어요.</strong>
               <Text as="p">지역이나 테마를 바꾸어 다시 찾아보세요.</Text>
               <div className="theme-pills">

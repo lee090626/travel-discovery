@@ -17,7 +17,7 @@ export default async function RegionsPage() {
     <div className="page-container listing-page">
       <Breadcrumbs items={[{ label: "지역별" }]} />
       <header className="page-intro">
-        <img className="intro-mascot" src="/mascot-map.svg" alt="지도를 펼친 뽈뽈이" width={160} height={130} />
+        <img className="intro-mascot" src="/images/mascot-map.webp" alt="지도를 펼친 뽈뽈이" width={160} height={160} />
         <Heading level={1}>지역을 고르면,<br />여행이 조금 쉬워져요.</Heading>
         <Text as="p">현재 여행 정보가 준비된 지역부터 둘러보세요. 지역별 페이지에서는 테마와 장소를 이어 볼 수 있어요.</Text>
       </header>

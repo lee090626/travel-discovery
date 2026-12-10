@@ -13,7 +13,7 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="header-inner">
         <Link className="brand" href="/" aria-label="뽈뽈 홈">
-          <img className="brand-mascot" src="/mascot.svg" alt="" width={36} height={33} /><span>뽈뽈</span>
+          <img className="brand-mascot" src="/images/mascot-icon.webp" alt="" width={36} height={36} /><span>뽈뽈</span>
         </Link>
         <nav className="desktop-nav" aria-label="주 메뉴">
           {navigation.map((item) => (

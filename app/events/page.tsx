@@ -29,7 +29,7 @@ export default async function EventsPage() {
       <JsonLd data={listingJsonLd("이번 주말 축제·행사", [...weekend, ...nextMonth], [{ name: "이번 주말 행사", path: "/events" }])} />
       <Breadcrumbs items={[{ label: "이번 주말 행사" }]} />
       <header className="page-intro">
-        <img className="intro-mascot" src="/mascot.svg" alt="뽈뽈이" width={160} height={130} />
+        <img className="intro-mascot" src="/images/mascot.webp" alt="뽈뽈이" width={160} height={160} />
         <Heading level={1}>이번 주말엔<br />어디서 축제가 열릴까요?</Heading>
         <Text as="p">한국관광공사 행사 정보를 매일 새로 받아 날짜순으로 정리해요. 일정은 바뀔 수 있으니 방문 전에 공식 안내를 확인해 주세요.</Text>
       </header>

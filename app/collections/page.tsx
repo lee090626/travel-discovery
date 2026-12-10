@@ -17,7 +17,7 @@ export default async function CollectionsPage() {
     <div className="page-container listing-page">
       <Breadcrumbs items={[{ label: "여행지 모음" }]} />
       <header className="page-intro">
-        <img className="intro-mascot" src="/mascot-map.svg" alt="지도를 펼친 뽈뽈이" width={160} height={130} />
+        <img className="intro-mascot" src="/images/mascot-map.webp" alt="지도를 펼친 뽈뽈이" width={160} height={160} />
         <Heading level={1}>뽈뽈이가 골라 둔<br />여행지 모음이에요.</Heading>
         <Text as="p">상황과 기분에 맞춰 함께 둘러보기 좋은 장소를 묶어 두었어요.</Text>
       </header>

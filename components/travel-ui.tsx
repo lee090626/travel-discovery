@@ -142,7 +142,7 @@ export function RegionBanner({ title, description, count }: { title: string; des
         <Text as="p">{description}</Text>
         <span className="region-banner-count">여행지 {count}곳</span>
       </div>
-      <img className="intro-mascot" src="/mascot-map.svg" alt="지도를 펼친 뽈뽈이" width={160} height={130} />
+      <img className="intro-mascot" src="/images/mascot-map.webp" alt="지도를 펼친 뽈뽈이" width={160} height={160} />
     </header>
   );
 }
@@ -266,7 +266,7 @@ export function AffiliateLink({ regionSlug, regionName }: { regionSlug?: string;
   return (
     <aside className="affiliate-note" aria-labelledby="affiliate-title">
       <div className="affiliate-head">
-        <img src="/mascot.svg" alt="" width={44} height={36} />
+        <img src="/images/mascot-icon.webp" alt="" width={44} height={44} />
         <Heading level={2} id="affiliate-title">뽈뽈이의 여행 준비</Heading>
       </div>
       <Link href={stayUrl(regionSlug)} target="_blank" rel={rel} isExternalLink>

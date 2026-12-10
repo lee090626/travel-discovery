@@ -32,7 +32,7 @@ export default async function MonthEventsPage({ params }: PageProps) {
       <JsonLd data={listingJsonLd(label + " 축제·행사", events, [{ name: "이번 주말 행사", path: "/events" }, { name: label, path: "/events/" + month }])} />
       <Breadcrumbs items={[{ label: "이번 주말 행사", href: "/events" }, { label }]} />
       <header className="page-intro">
-        <img className="intro-mascot" src="/mascot.svg" alt="뽈뽈이" width={160} height={130} />
+        <img className="intro-mascot" src="/images/mascot.webp" alt="뽈뽈이" width={160} height={160} />
         <Heading level={1}>{label}에 열리는<br />축제·행사를 모았어요.</Heading>
         <Text as="p">{groups.length}개 지역, {events.length}개 행사예요. 한국관광공사 정보를 매일 새로 받아요. 일정은 바뀔 수 있으니 방문 전에 공식 안내를 확인해 주세요.</Text>
       </header>
