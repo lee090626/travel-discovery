@@ -5,10 +5,11 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { AffiliateLink, Breadcrumbs, CollectionCard, PlaceGallery, PlaceList, SourceNote } from "@/components/travel-ui";
+import { Icon } from "@/components/icons";
 import { ShareButton } from "@/components/share-button";
 import { VisitRecorder } from "@/components/visit-recorder";
 import { getCollections } from "@/lib/collections";
-import { eventPeriod, getAllTravelItems, getTheme, getTravelItem } from "@/lib/travel";
+import { eventPeriod, getAllTravelItems, getEndedEventItems, getTheme, getTravelPage } from "@/lib/travel";
 import { JsonLd, canonicalUrl, pageMetadata, parseUpdatedAt } from "@/lib/seo";
 
 type PageProps = { params: Promise<{ id: string }> };
@@ -23,22 +24,27 @@ function hostLabel(url: string) {
 }
 
 export async function generateStaticParams() {
-  return (await getAllTravelItems()).map((item) => ({ id: item.id }));
+  const [items, ended] = await Promise.all([getAllTravelItems(), getEndedEventItems()]);
+  return [...items, ...ended].map((item) => ({ id: item.id }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
-  const item = await getTravelItem(id);
-  if (!item) return pageMetadata("여행지 정보", "출처가 있는 국내 여행 정보를 확인해 보세요.", "/places");
+  const page = await getTravelPage(id);
+  if (!page) return pageMetadata("여행지 정보", "출처가 있는 국내 여행 정보를 확인해 보세요.", "/places");
+  const { item, ended } = page;
   const description = item.description || item.address || item.title + "의 관광 정보를 확인해 보세요.";
   const title = item.regionName ? item.title + " - " + item.regionName + " 여행 정보" : item.title;
-  return pageMetadata(title, description, "/places/" + id, item.imageUrl);
+  const metadata = pageMetadata(ended ? "[종료] " + title : title, description, "/places/" + id, item.imageUrl);
+  // 끝난 행사는 404 대신 noindex로 검색 결과에서 자연스럽게 빠지게 한다.
+  return ended ? { ...metadata, robots: { index: false, follow: true } } : metadata;
 }
 
 export default async function PlacePage({ params }: PageProps) {
   const { id } = await params;
-  const item = await getTravelItem(id);
-  if (!item) notFound();
+  const page = await getTravelPage(id);
+  if (!page) notFound();
+  const { item, ended } = page;
 
   const theme = getTheme(item.themeSlug);
   const [allItems, collections] = await Promise.all([getAllTravelItems(), getCollections()]);
@@ -94,6 +100,15 @@ export default async function PlacePage({ params }: PageProps) {
           <Heading level={1}>{item.title}</Heading>
           <ShareButton title={item.title} text={period ? item.title + " (" + period + ")" : undefined} />
         </header>
+        {ended ? (
+          <div className="planning-note ended-notice" role="status">
+            <span className="planning-note-icon"><Icon name="landmark" size={18} /></span>
+            <Text as="p">
+              이 행사는 끝났어요. <Link href="/events">지금 열리는 행사</Link>
+              {item.regionSlug ? <> 또는 <Link href={"/regions/" + item.regionSlug}>{item.regionName}의 다른 여행지</Link></> : null}를 둘러보세요.
+            </Text>
+          </div>
+        ) : null}
         <PlaceGallery item={item} />
         <div className="detail-body">
           {item.description ? <Text as="p" className="detail-description">{item.description}</Text> : null}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getAllTravelItems, getEventMonths, getMonthEvents, groupEventsByDate, type TravelItem } from "@/lib/travel";
+import { getAllTravelItems, getEndedEventItems, getEventMonths, getMonthEvents, getTravelPage, groupEventsByDate, type TravelItem } from "@/lib/travel";
 
 const event = (id: string, start: string, end: string): TravelItem => ({
   id, title: id, regionSlug: "seoul", regionName: "서울", themeSlug: "events", contentTypeId: "15",
@@ -47,4 +47,12 @@ describe("monthly events", () => {
     ];
     expect(getMonthEvents(items, "2026-12", "20261210").map((item) => item.id)).toEqual(["spans", "dec"]);
   });
+});
+
+it("keeps ended snapshot events as separate pages, out of listings", async () => {
+  const [listed, ended] = await Promise.all([getAllTravelItems(), getEndedEventItems()]);
+  const listedIds = new Set(listed.map((item) => item.id));
+  expect(ended.every((item) => item.themeSlug === "events" && !listedIds.has(item.id))).toBe(true);
+  if (ended[0]) expect((await getTravelPage(ended[0].id))?.ended).toBe(true);
+  if (listed[0]) expect((await getTravelPage(listed[0].id))?.ended).toBe(false);
 });
