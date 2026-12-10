@@ -45,13 +45,13 @@ export default async function EventsPage() {
       ) : null}
       <section className="content-section">
         <SectionHeading title={shortDate(saturday) + "–" + shortDate(sunday)} description={weekend.length + "개"} />
-        {weekend.length ? <PlaceList items={weekend} hideTheme /> : <Text as="p">이 날짜에 열리는 행사가 아직 없어요.</Text>}
+        {weekend.length ? <PlaceList items={weekend} listId="weekend" hideTheme /> : <Text as="p">이 날짜에 열리는 행사가 아직 없어요.</Text>}
         <RegionStayLinks regions={weekendRegions} />
       </section>
       <AffiliateLink showStay={!weekendRegions.length} />
       <section className="content-section last-section">
         <SectionHeading title="한 달 안에 시작" description={nextMonth.length + "개"} />
-        {nextMonth.length ? <PlaceList items={nextMonth} hideTheme /> : <Text as="p">새로 시작하는 행사가 아직 없어요.</Text>}
+        {nextMonth.length ? <PlaceList items={nextMonth} listId="next-month" hideTheme /> : <Text as="p">새로 시작하는 행사가 아직 없어요.</Text>}
       </section>
     </div>
   );

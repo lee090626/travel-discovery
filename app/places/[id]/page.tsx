@@ -6,6 +6,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { AffiliateLink, Breadcrumbs, CollectionCard, PlaceGallery, PlaceList, SourceNote } from "@/components/travel-ui";
 import { ShareButton } from "@/components/share-button";
+import { VisitRecorder } from "@/components/visit-recorder";
 import { getCollections } from "@/lib/collections";
 import { eventPeriod, getAllTravelItems, getTheme, getTravelItem } from "@/lib/travel";
 import { JsonLd, canonicalUrl, pageMetadata, parseUpdatedAt } from "@/lib/seo";
@@ -76,6 +77,7 @@ export default async function PlacePage({ params }: PageProps) {
   return (
     <div className="page-container detail-page">
       <JsonLd data={jsonLd} />
+      <VisitRecorder id={item.id} title={item.title} regionSlug={item.regionSlug} regionName={item.regionName} themeName={theme?.name} imageUrl={item.imageLicense ? item.imageUrl : undefined} period={period || undefined} eventEnd={isEvent ? item.eventEndDate : undefined} />
       <Breadcrumbs items={[
         { label: "지역별", href: "/regions" },
         ...(item.regionSlug ? [{ label: item.regionName, href: "/regions/" + item.regionSlug }] : []),

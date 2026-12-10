@@ -41,7 +41,7 @@ export default async function MonthEventsPage({ params }: PageProps) {
       {groups.map(({ region, items }, index) => (
         <section key={region.slug} className={"content-section" + (index === groups.length - 1 ? " last-section" : "")}>
           <SectionHeading title={region.name} titleHref={"/regions/" + region.slug} description={items.length + "개"} />
-          <PlaceList items={items} hideRegion hideTheme />
+          <PlaceList items={items} listId={region.slug} hideRegion hideTheme />
         </section>
       ))}
     </div>

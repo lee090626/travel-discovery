@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { SearchForm } from "@/components/astryx-search-form";
+import { RecentVisits } from "@/components/recent-visits";
 import { CollectionCard, FeaturedPlace, PlaceList, RegionCard, SectionHeading, ThemePill } from "@/components/travel-ui";
 import { getCollections } from "@/lib/collections";
 import { getAllTravelItems, getAvailableRegions, getListedThemeGroups, groupEventsByDate } from "@/lib/travel";
@@ -40,6 +41,8 @@ export default async function HomePage() {
         </div>
         {recommendation ? <FeaturedPlace item={recommendation} /> : null}
       </section>
+
+      <RecentVisits />
 
       {weekendEvents.length ? (
         <section className="content-section rail">

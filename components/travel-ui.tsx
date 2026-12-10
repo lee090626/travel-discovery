@@ -222,9 +222,9 @@ export function PlaceGallery({ item }: { item: TravelItem }) {
 }
 
 // 페이지나 섹션 제목이 이미 지역·테마를 말하면 hideRegion·hideTheme로 카드마다 반복하지 않는다.
-export function PlaceList({ items, hideRegion, hideTheme }: { items: TravelItem[]; hideRegion?: boolean; hideTheme?: boolean }) {
+export function PlaceList({ items, listId, hideRegion, hideTheme }: { items: TravelItem[]; listId?: string; hideRegion?: boolean; hideTheme?: boolean }) {
   return (
-    <ShowMore>
+    <ShowMore listId={listId}>
       {items.map((item) => <PlaceCard key={item.id} item={item} hideRegion={hideRegion} hideTheme={hideTheme} />)}
     </ShowMore>
   );

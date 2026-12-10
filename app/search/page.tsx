@@ -29,7 +29,7 @@ export default async function SearchPage() {
         <Text as="p">장소 이름과 주소, 소개글 속 단어까지 찾아요.</Text>
       </header>
       {/* 검색어는 클라이언트에서 읽으므로, 그 전에도 검색 폼이 HTML과 첫 화면에 보이게 한다. */}
-      <Suspense fallback={<><SearchForm /><Text as="p" className="search-hint">검색어 예: 부산, 바다, 한옥마을</Text></>}>
+      <Suspense fallback={<SearchForm restoreDraft={false} />}>
         <SearchResults entries={entries} />
       </Suspense>
       {/* 정적 사이트라 결과는 브라우저에서만 계산된다. 자바스크립트가 꺼져 있으면 둘러볼 곳을 안내한다. */}
