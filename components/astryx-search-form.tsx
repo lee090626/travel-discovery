@@ -23,6 +23,8 @@ export function SearchForm({
   restoreDraft?: boolean;
 }) {
   const [value, setValue] = useState(initialValue);
+  // 빈 칸으로 검색을 누르면 빈 검색 페이지로 넘기지 않고, 그 자리에서 무엇을 입력할지 알려 준다.
+  const [emptyTried, setEmptyTried] = useState(false);
 
   // 서버 HTML과 첫 화면이 같아야 하므로, 저장된 초안은 화면이 뜬 뒤에 되살린다.
   useEffect(() => {
@@ -35,12 +37,24 @@ export function SearchForm({
   function update(nextValue: string) {
     const text = nextValue.slice(0, 80);
     setValue(text);
+    if (text.trim()) setEmptyTried(false);
     save(DRAFT_KEY, text === initialValue ? undefined : { from: initialValue, text, savedAt: Date.now() } satisfies SearchDraft);
   }
 
   return (
     <search>
-    <form className={`${styles.form} ${variant === "hero" ? styles.hero : styles.compact}`} action="/search" onSubmit={() => save(DRAFT_KEY, undefined)}>
+    <form className={`${styles.form} ${variant === "hero" ? styles.hero : styles.compact}`} action="/search" onSubmit={(event) => {
+      // 자동 완성처럼 상태를 거치지 않고 채워진 값도 있으니, 실제로 보낼 값을 읽는다.
+      if (!String(new FormData(event.currentTarget).get("q") ?? "").trim()) {
+        event.preventDefault();
+        // 두 번째로 눌러도 다시 읽히도록 알림을 한 번 비웠다가 채운다.
+        setEmptyTried(false);
+        requestAnimationFrame(() => setEmptyTried(true));
+        event.currentTarget.querySelector("input")?.focus();
+        return;
+      }
+      save(DRAFT_KEY, undefined);
+    }}>
       <TextInput
         containerClassName={styles.input}
         controlClassName={styles.control}
@@ -64,6 +78,8 @@ export function SearchForm({
         size="lg"
       />
     </form>
+    {/* 알림 영역은 늘 그려 두어야 문구가 바뀔 때 화면 읽기 프로그램이 읽는다. */}
+    <p className={styles.notice} role="status">{emptyTried ? "찾을 곳을 입력해 주세요. 예: 부산, 바다, 한옥마을" : null}</p>
     </search>
   );
 }

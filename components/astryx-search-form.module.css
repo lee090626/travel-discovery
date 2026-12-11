@@ -83,3 +83,15 @@
     padding-inline: 16px;
   }
 }
+
+/* 빈 칸으로 검색했을 때 안내. 비어 있어도 알림 영역으로 남도록 숨기지 않고 여백만 없앤다. */
+.notice {
+  margin: 10px 0 0 6px;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.notice:empty {
+  margin: 0;
+}
