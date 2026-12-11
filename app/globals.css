@@ -2010,3 +2010,29 @@ body {
   border: 1px solid #f0e2b0;
   background: var(--warm);
 }
+
+/* 눌렀는데 화면에 다른 변화가 없는 동작(링크 복사, 기록 지우기)의 결과 문장. 비어 있어도 알림 영역으로 남긴다. */
+.share-status,
+.recent-visits-notice p {
+  margin: 8px 0 0;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.share-status:empty,
+.recent-visits-notice p:empty {
+  margin: 0;
+}
+
+.recent-visits-notice.is-shown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-top: 24px;
+}
+
+.recent-visits-notice.is-shown p {
+  margin: 0;
+}

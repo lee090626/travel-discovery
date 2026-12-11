@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   MIN_REGION_VISITS, VISIT_LIMIT, VISIT_TTL_MS, type Visit,
-  clearVisits, koreaDateKey, liveVisits, loadVisits, recordVisit, topRegion, withVisit,
+  clearVisits, koreaDateKey, liveVisits, loadVisits, recordVisit, restoreVisits, topRegion, withVisit,
 } from "@/components/visit-history";
 
 function stubStorage() {
@@ -72,6 +72,27 @@ describe("visit history", () => {
     clearVisits();
     expect(data.size).toBe(0);
     expect(loadVisits(NOW)).toEqual([]);
+  });
+
+  it("brings back exactly what was cleared when undone", () => {
+    stubStorage();
+    recordVisit(visit("a"), NOW);
+    recordVisit(visit("b"), NOW + 1000);
+    const before = loadVisits(NOW + 2000);
+    clearVisits();
+    expect(loadVisits(NOW + 2000)).toEqual([]);
+    restoreVisits(before, NOW + 2000);
+    expect(loadVisits(NOW + 2000)).toEqual(before);
+  });
+
+  it("keeps a place seen in another tab after the clear when undoing", () => {
+    stubStorage();
+    recordVisit(visit("a"), NOW);
+    const before = loadVisits(NOW + 1000);
+    clearVisits();
+    recordVisit(visit("c"), NOW + 2000);
+    expect(restoreVisits(before, NOW + 3000).map((entry) => entry.id)).toEqual(["c", "a"]);
+    expect(loadVisits(NOW + 3000).map((entry) => entry.id)).toEqual(["c", "a"]);
   });
 
   it("prunes expired records from storage and rejects unsafe values", () => {

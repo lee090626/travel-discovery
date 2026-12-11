@@ -85,3 +85,12 @@ export function recordVisit(visit: Omit<Visit, "at">, now = Date.now()) {
 export function clearVisits() {
   save(KEY, undefined);
 }
+
+// 지운 직후 "되돌리기"로 방금 지운 목록을 다시 남긴다.
+// 지운 뒤 다른 탭에서 새로 본 곳은 앞에 두고, 저장할 때와 같은 검사(만료·형식)를 다시 거친다.
+export function restoreVisits(list: Visit[], now = Date.now()) {
+  const current = loadVisits(now);
+  const merged = liveVisits([...current, ...list.filter((visit) => !current.some((entry) => entry.id === visit.id))], now).slice(0, VISIT_LIMIT);
+  save(KEY, merged.length ? merged : undefined);
+  return merged;
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Children, isValidElement, useEffect, useState, type ReactNode } from "react";
+import { Children, isValidElement, useEffect, useRef, useState, type ReactNode } from "react";
 import { loadPageValue, pageKeyOf, savePageValue } from "@/components/persist";
 
 // 펼친 개수는 페이지별로 브라우저에 기억해, 뒤로 오거나 탭을 다시 열어도 유지한다.
@@ -18,16 +18,27 @@ export function ShowMore({ children, step = 12, listId = "list" }: { children: R
     if (saved && saved > step) setVisible(saved);
   }, [listId, step]);
 
+  // 새로 펼친 첫 항목으로 초점을 옮긴다. 버튼에 머물면 키보드·화면 읽기 사용자는 무엇이 늘었는지 모른 채 목록 끝으로 넘어간다.
+  const listRef = useRef<HTMLDivElement>(null);
+  const [revealFrom, setRevealFrom] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (revealFrom === null) return;
+    listRef.current?.children[revealFrom]?.querySelector<HTMLElement>("a, button")?.focus();
+    setRevealFrom(null);
+  }, [revealFrom]);
+
   function showMore() {
     const next = visible + step;
     setVisible(next);
+    setRevealFrom(visible);
     savePageValue("show-more", pageKey(listId), next);
   }
 
   // 숨긴 항목도 HTML에는 모두 남겨, 크롤러가 전체 장소 링크를 따라갈 수 있게 한다.
   return (
     <>
-      <div className="place-list">
+      <div className="place-list" ref={listRef}>
         {items.map((item, index) => (
           <div key={isValidElement(item) && item.key != null ? item.key : index} className="show-more-item" style={{ display: index < visible ? "contents" : "none" }}>{item}</div>
         ))}
