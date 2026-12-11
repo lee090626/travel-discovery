@@ -118,8 +118,8 @@ export function RegionStayLinks({ regions }: { regions: { slug: string; name: st
     <div className="theme-pills">
       <span className="stay-links-label">광고 · 숙소</span>
       {regions.map((region) => (
-        <Link key={region.slug} className="theme-pill" href={stayUrl(region.slug)} target="_blank" rel="sponsored nofollow noopener noreferrer" isExternalLink aria-label={region.name + " 숙소 (광고)"}>
-          {region.name}
+        <Link key={region.slug} className="theme-pill" href={stayUrl(region.slug)} target="_blank" rel="sponsored nofollow noopener noreferrer" isExternalLink aria-label={region.name + " 숙소 (광고, 새 탭에서 열림)"}>
+          {region.name} 숙소
         </Link>
       ))}
     </div>
@@ -271,7 +271,7 @@ export function AffiliateLink({ regionSlug, regionName, showStay = true }: { reg
       </div>
       {showStay ? (
         <Link href={stayUrl(regionSlug)} target="_blank" rel={rel} isExternalLink>
-          {regionName ? regionName + " 숙소" : "숙소"} <Icon name="arrow" size={17} />
+          {regionName ? regionName + " 숙소 찾기" : "숙소 찾기"} <Icon name="arrow" size={17} />
         </Link>
       ) : null}
       {tour ? (
@@ -280,7 +280,7 @@ export function AffiliateLink({ regionSlug, regionName, showStay = true }: { reg
         </Link>
       ) : null}
       <Link href={RENTAL_URL} target="_blank" rel={rel} isExternalLink>
-        렌터카 <Icon name="arrow" size={17} />
+        렌터카 찾기 <Icon name="arrow" size={17} />
       </Link>
       <Text as="p">광고 · 이 링크는 제휴마케팅의 일환으로, 예약 시 사이트가 일정액의 수수료를 제공받습니다.</Text>
     </aside>
