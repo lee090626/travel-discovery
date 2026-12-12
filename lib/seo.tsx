@@ -10,18 +10,21 @@ export function canonicalUrl(path: string) {
 
 export const SITE_NAME = "뽈뽈";
 
+// 대표 사진이 없는 페이지를 공유할 때 미리보기에 쓰는 이미지. scripts/make-share-image.mjs로 만든다.
+export const DEFAULT_SHARE_IMAGE = "/images/share.png";
+
 export function pageMetadata(title: string, description: string, path: string, image?: string): Metadata {
   const canIndex = Boolean(getSiteOrigin());
   const text = description.replace(/\s+/g, " ").trim().slice(0, 160);
   const url = canonicalUrl(path);
-  const images = image ? [{ url: image }] : undefined;
+  const images = [image ? { url: image } : { url: DEFAULT_SHARE_IMAGE, width: 1200, height: 630, alt: SITE_NAME }];
   return {
     title,
     description: text,
     alternates: { canonical: url },
     robots: { index: canIndex, follow: canIndex },
     openGraph: { title, description: text, url, siteName: SITE_NAME, locale: "ko_KR", type: "website", images },
-    twitter: { card: image ? "summary_large_image" : "summary", title, description: text, images: image ? [image] : undefined },
+    twitter: { card: "summary_large_image", title, description: text, images: [image ?? DEFAULT_SHARE_IMAGE] },
   };
 }
 
