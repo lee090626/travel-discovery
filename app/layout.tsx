@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { AstryxProviders } from "@/components/astryx-providers";
 import { ScrollKeeper } from "@/components/scroll-keeper";
 import { SiteFooter, SiteHeader } from "@/components/site-shell";
-import { getSiteOrigin } from "@/lib/seo";
+import { DEFAULT_SHARE_IMAGE, getSiteOrigin } from "@/lib/seo";
 import "./globals.css";
 
 const siteOrigin = getSiteOrigin();
@@ -18,7 +18,8 @@ export const metadata: Metadata = {
   },
   description: "지역과 테마로 국내 여행지와 행사를 가볍게 둘러보세요.",
   robots: { index: Boolean(siteOrigin), follow: Boolean(siteOrigin) },
-  openGraph: { siteName: "뽈뽈", locale: "ko_KR", type: "website" },
+  openGraph: { siteName: "뽈뽈", locale: "ko_KR", type: "website", images: [{ url: DEFAULT_SHARE_IMAGE, width: 1200, height: 630, alt: "뽈뽈" }] },
+  twitter: { card: "summary_large_image", images: [DEFAULT_SHARE_IMAGE] },
   verification: {
     google: googleVerification || undefined,
     other: naverVerification ? { "naver-site-verification": naverVerification } : undefined,
