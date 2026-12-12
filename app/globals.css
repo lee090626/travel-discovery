@@ -2036,3 +2036,8 @@ body {
 .recent-visits-notice.is-shown p {
   margin: 0;
 }
+
+/* 목록 페이지 공유 버튼: 소개글·결과 목록과 붙지 않게 띄운다. */
+.page-intro .share { margin-top: 20px; }
+.search-results .share { margin-bottom: 20px; }
+.share-url { margin: 4px 0 0; color: var(--ink); font-size: 14px; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
