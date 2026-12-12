@@ -5,6 +5,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { AffiliateLink, Breadcrumbs, RegionStayLinks, PlaceList, SectionHeading } from "@/components/travel-ui";
 import { getAllTravelItems, getListedEventMonths, monthLabel, REGIONS } from "@/lib/travel";
 import { JsonLd, listingJsonLd, pageMetadata } from "@/lib/seo";
+import { ShareButton } from "@/components/share-button";
 
 type PageProps = { params: Promise<{ month: string }> };
 
@@ -35,6 +36,7 @@ export default async function MonthEventsPage({ params }: PageProps) {
         <img className="intro-mascot" src="/images/mascot.webp" alt="뽈뽈이" width={160} height={160} />
         <Heading level={1}>{label}에 열리는<br />축제·행사를 모았어요.</Heading>
         <Text as="p">{groups.length}개 지역, {events.length}개 행사예요. 한국관광공사 정보를 매일 새로 받아요.</Text>
+        <ShareButton title={label + " 축제·행사"} />
       </header>
       <AffiliateLink showStay={false} />
       <RegionStayLinks regions={groups.map(({ region }) => region)} />

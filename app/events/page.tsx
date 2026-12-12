@@ -4,6 +4,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { AffiliateLink, Breadcrumbs, RegionStayLinks, PlaceList, SectionHeading, ThemePill } from "@/components/travel-ui";
 import { getAllTravelItems, getListedEventMonths, groupEventsByDate, monthLabel } from "@/lib/travel";
 import { JsonLd, listingJsonLd, pageMetadata } from "@/lib/seo";
+import { ShareButton } from "@/components/share-button";
 
 function shortDate(dateKey: string) {
   return Number(dateKey.slice(4, 6)) + "월 " + Number(dateKey.slice(6, 8)) + "일";
@@ -32,6 +33,7 @@ export default async function EventsPage() {
         <img className="intro-mascot" src="/images/mascot.webp" alt="뽈뽈이" width={160} height={160} />
         <Heading level={1}>이번 주말엔<br />어디서 축제가 열릴까요?</Heading>
         <Text as="p">한국관광공사 행사 정보를 매일 새로 받아 날짜순으로 정리해요.</Text>
+        <ShareButton title="이번 주말 축제·행사" />
       </header>
       {months.length ? (
         <nav className="content-section" aria-label="월별 행사">

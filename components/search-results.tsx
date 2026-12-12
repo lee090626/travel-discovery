@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { SearchForm } from "@/components/astryx-search-form";
 import { ShowMore } from "@/components/show-more";
+import { ShareButton } from "@/components/share-button";
 
 const SUGGESTIONS = ["부산", "바다", "한옥마을"];
 
@@ -26,6 +27,7 @@ export function SearchResults({ entries }: { entries: SearchEntry[] }) {
           <div className="section-heading">
             <Heading level={2}>{matches.length ? matches.length + "곳을 찾았어요" : "검색 결과"}</Heading>
           </div>
+          {matches.length ? <ShareButton title={"‘" + query + "’ 검색 결과"} /> : null}
           {matches.length ? (
             <ShowMore>{matches.map((entry) => <div key={entry.id} style={{ display: "contents" }}>{entry.card}</div>)}</ShowMore>
           ) : (

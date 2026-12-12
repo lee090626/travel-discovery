@@ -8,6 +8,7 @@ import { ShowMore } from "@/components/show-more";
 import type { Region, Theme, TravelItem } from "@/lib/travel";
 import { eventPeriod, getTheme } from "@/lib/travel";
 import { RENTAL_URL, stayUrl, tourOffer } from "@/lib/affiliate";
+import { ShareButton } from "@/components/share-button";
 
 function publicNuriLabel(license: TravelItem["imageLicense"]) {
   return license === "Type1" ? "공공누리 제1유형" : "공공누리 제3유형";
@@ -141,6 +142,7 @@ export function RegionBanner({ title, description, count }: { title: string; des
         <Heading level={1}>{title}</Heading>
         <Text as="p">{description}</Text>
         <span className="region-banner-count">여행지 {count}곳</span>
+        <ShareButton title={title + " 여행지"} />
       </div>
       <img className="intro-mascot" src="/images/mascot-map.webp" alt="지도를 펼친 뽈뽈이" width={160} height={160} />
     </header>

@@ -5,6 +5,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { AffiliateLink, Breadcrumbs, PlaceList } from "@/components/travel-ui";
 import { getCollection, getCollections } from "@/lib/collections";
 import { JsonLd, listingJsonLd, pageMetadata } from "@/lib/seo";
+import { ShareButton } from "@/components/share-button";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -34,6 +35,7 @@ export default async function CollectionPage({ params }: PageProps) {
         <Heading level={1}>{collection.title}</Heading>
         <Text as="p">{collection.intro}</Text>
         <Text as="p" className="collection-tip">뽈뽈이의 팁 · {collection.tip}</Text>
+        <ShareButton title={collection.title} />
       </header>
       <section className="content-section last-section" aria-label={items.length + "곳"}>
         <PlaceList items={items} />
