@@ -17,7 +17,7 @@ jobs:
           fetch-depth: 0 # lint-changed.sh diffs against the base commit
       - uses: actions/setup-node@v4
         with:
-          node-version: 22 # vitest and dependency-cruiser need ^22.12
+          node-version: 22 # package.json engines: >=22.12.0
           cache: npm
       - run: npm ci
       - run: npm run typecheck
