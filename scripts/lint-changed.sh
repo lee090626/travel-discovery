@@ -7,4 +7,4 @@ files=$( { [ -n "$changed" ] && echo "$changed"; git ls-files --others --exclude
 [ -z "$files" ] && { echo "lint-changed: no files changed from $base"; exit 0; }
 echo "lint-changed: checking files changed from $base:"
 echo "$files" | sed 's/^/  /'
-exec npx biome lint --no-errors-on-unmatched --files-ignore-unknown=true $files
+exec npx biome lint --no-errors-on-unmatched --files-ignore-unknown=true -- $files
