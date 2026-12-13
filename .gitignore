@@ -15,3 +15,5 @@ graphify-out/
 *.log
 *.tsbuildinfo
 .cache/
+test-results/
+playwright-report/
