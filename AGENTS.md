@@ -49,3 +49,4 @@ Every rule an agent must follow, and what fails when it is broken. Add a row eac
 | New or edited files pass Biome recommended rules (`useTemplate`, `noImgElement` off; pre-existing files only checked once edited) | `npm run lint` (`scripts/lint-changed.sh`); CI on every PR |
 | No circular imports; `app`/`components`/`lib` never import devDependencies | `npm run lint` (`.dependency-cruiser.cjs`); CI on every PR |
 | Event date grouping and snapshot loading behave | `npm test` (`lib/travel.test.ts`); CI on every PR |
+| The built site loads: home, `/events`, and region → place detail render their headings with no console errors or uncaught exceptions, and home search returns results | `npm run test:smoke` (`e2e/smoke.e2e.ts`; builds, serves `out/`, runs Playwright); CI on every PR (`smoke` job) |
