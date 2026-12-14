@@ -1,0 +1,51 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues via the `gh` CLI (the GitHub repo is not created yet; add the `origin` remote first). See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: `docs/glossary.md` (root `*.md` is gitignored, except `AGENTS.md` and `CLAUDE.md`) and `docs/adr/`. See `docs/agents/domain.md`.
+
+## GitHub authority
+
+Mode: autonomous
+
+Allowed actions:
+- Read and list issues
+- Read and list pull requests
+- Create issues
+- Update issues
+- Close issues
+- Create branches
+- Create commits
+- Push branches
+- Create pull requests
+- Update pull requests
+- Merge pull requests
+- Delete branches
+- Deploy
+
+Blocked actions:
+
+## Enforcement
+
+Every rule an agent must follow, and what fails when it is broken. Add a row each time `/correct` fixes a repeated mistake; drop a row once its mistake can't happen.
+
+| Rule | Enforced by |
+|---|---|
+| Types check | `npm run typecheck` (`tsc --noEmit`); CI on every PR |
+| New or edited files pass Biome recommended rules (`useTemplate`, `noImgElement` off; pre-existing files only checked once edited) | `npm run lint` (`scripts/lint-changed.sh`); CI on every PR |
+| No circular imports; `app`/`components`/`lib` never import devDependencies | `npm run lint` (`.dependency-cruiser.cjs`); CI on every PR |
+| Event date grouping and snapshot loading behave | `npm test` (`lib/travel.test.ts`); CI on every PR |
