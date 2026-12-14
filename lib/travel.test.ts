@@ -56,3 +56,12 @@ it("keeps ended snapshot events as separate pages, out of listings", async () =>
   if (ended[0]) expect((await getTravelPage(ended[0].id))?.ended).toBe(true);
   if (listed[0]) expect((await getTravelPage(listed[0].id))?.ended).toBe(false);
 });
+
+it("maps snapshot coordinates and si-gun-gu codes", async () => {
+  const items = await getAllTravelItems();
+  const located = items.filter((item) => item.location);
+  expect(located.length).toBeGreaterThan(0);
+  expect(located.every(({ location }) => location && location.lat > 33 && location.lat < 39 && location.lng > 124 && location.lng < 132)).toBe(true);
+  expect(items.some((item) => item.sigunguCode)).toBe(true);
+  expect(items.every((item) => !item.sigunguCode || /^\d{5}$/.test(item.sigunguCode))).toBe(true);
+});

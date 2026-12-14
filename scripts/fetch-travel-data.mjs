@@ -14,8 +14,10 @@ const SNAPSHOT_FILE = new URL("../data/kto-snapshot.json", import.meta.url);
 // Must match the areaCode values of REGIONS in lib/travel.ts.
 const AREA_CODES = ["1", "2", "3", "4", "5", "6", "7", "8", "31", "32", "33", "34", "35", "36", "37", "38", "39"];
 const LIST_CONTENT_TYPES = ["12", "14", "25", "39"];
-const LIST_FIELDS = ["addr1", "areacode", "cat1", "contentid", "contenttypeid", "cpyrhtDivCd", "eventenddate", "eventstartdate", "firstimage", "firstimage2", "modifiedtime", "tel", "title"];
-const DETAIL_FIELDS = ["homepage", "overview", "tel"];
+// Location: mapx/mapy are WGS84 longitude/latitude; lDongRegnCd + lDongSignguCd is the legal-dong si-gun-gu code.
+const LOCATION_FIELDS = ["lDongRegnCd", "lDongSignguCd", "mapx", "mapy"];
+const LIST_FIELDS = ["addr1", "areacode", "cat1", "contentid", "contenttypeid", "cpyrhtDivCd", "eventenddate", "eventstartdate", "firstimage", "firstimage2", "modifiedtime", "tel", "title", ...LOCATION_FIELDS];
+const DETAIL_FIELDS = ["homepage", "overview", "tel", ...LOCATION_FIELDS];
 const DETAIL_LIMIT = Number(process.env.DETAIL_LIMIT || 900);
 const CONCURRENCY = 3;
 const ATTEMPTS = 3;
@@ -124,7 +126,11 @@ console.log(`lists: ${records.length} places in ${AREA_CODES.length} regions`);
 // 2. Details: only new or modified places, capped per run. Stale entries are dropped.
 const currentIds = new Set(records.map((record) => String(record.contentid)));
 const details = Object.fromEntries(Object.entries(previous.details || {}).filter(([id]) => currentIds.has(id)));
-const pending = records.filter((record) => details[record.contentid]?.modifiedtime !== record.modifiedtime);
+// Details saved before location fields were collected have no `located` flag; refetch them
+// once, after new and modified places so those are never starved by the backfill.
+const changed = records.filter((record) => details[record.contentid]?.modifiedtime !== record.modifiedtime);
+const backfill = records.filter((record) => details[record.contentid]?.modifiedtime === record.modifiedtime && details[record.contentid] && !details[record.contentid].located);
+const pending = [...changed, ...backfill];
 const batch = pending.slice(0, DETAIL_LIMIT);
 let fetched = 0;
 let failed = 0;
@@ -132,7 +138,7 @@ await mapLimit(batch, async (record) => {
   try {
     const [common] = await request("detailCommon2", { contentId: record.contentid });
     if (!common) throw new Error("empty detail");
-    details[record.contentid] = { ...pick(common, DETAIL_FIELDS), modifiedtime: record.modifiedtime };
+    details[record.contentid] = { ...pick(common, DETAIL_FIELDS), modifiedtime: record.modifiedtime, located: true };
     fetched++;
   } catch (error) {
     failed++;
@@ -144,6 +150,8 @@ console.log(`details: fetched ${fetched}, failed ${failed}, still pending ${pend
 const withOverview = records.filter((record) => details[record.contentid]?.overview).length;
 const noDetail = records.filter((record) => !details[record.contentid]).length;
 console.log(`status: ${withOverview} with overview, ${records.length - withOverview - noDetail} hidden (no overview), ${noDetail} awaiting detail`);
+const located = records.filter((record) => (record.mapx || details[record.contentid]?.mapx) && (record.lDongRegnCd || details[record.contentid]?.lDongRegnCd) && (record.lDongSignguCd || details[record.contentid]?.lDongSignguCd)).length;
+console.log(`location: ${located} of ${records.length} with coordinates and si-gun-gu, ${records.filter((record) => details[record.contentid] && !details[record.contentid].located).length} details awaiting location backfill`);
 if (batch.length && !fetched) {
   console.error("No detail request succeeded (quota or key problem?); snapshot not written.");
   process.exit(1);
