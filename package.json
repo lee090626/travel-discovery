@@ -12,7 +12,8 @@
     "data:fetch": "node --env-file=.env.local scripts/fetch-travel-data.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "sh scripts/lint-changed.sh && depcruise app components lib --config .dependency-cruiser.cjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:smoke": "playwright install chromium --only-shell && next build && playwright test"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.11",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^24.10.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
