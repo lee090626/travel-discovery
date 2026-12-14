@@ -28,6 +28,10 @@ export type TravelItem = {
   regionSlug: string;
   regionName: string;
   address?: string;
+  /** WGS84 좌표(TourAPI mapx/mapy). 한국 범위 밖이거나 없으면 비운다. */
+  location?: { lat: number; lng: number };
+  /** 법정동 시군구 코드: 시도 2자리(lDongRegnCd) + 시군구 3자리(lDongSignguCd). */
+  sigunguCode?: string;
   description?: string;
   imageUrl?: string;
   imageLicense?: TravelPhoto["license"];
@@ -242,6 +246,20 @@ function homepageUrl(record: KtoRecord) {
   }
 }
 
+function location(record: KtoRecord) {
+  const lng = Number(value(record, "mapx"));
+  const lat = Number(value(record, "mapy"));
+  return lat >= 33 && lat <= 39 && lng >= 124 && lng <= 132 ? { lat, lng } : undefined;
+}
+
+function sigunguCode(record: KtoRecord) {
+  const regn = value(record, "lDongRegnCd");
+  const signgu = value(record, "lDongSignguCd");
+  // 세종은 두 값 모두 5자리 전체 코드(36110)로 온다.
+  if (/^\d{5}$/.test(signgu)) return signgu;
+  return /^\d{2}$/.test(regn) && /^\d{3}$/.test(signgu) ? regn + signgu : undefined;
+}
+
 function themeForApi(contentTypeId: string, category: string): ThemeSlug | null {
   if (contentTypeId === "15") return "events";
   if (contentTypeId === "25") return "courses";
@@ -268,6 +286,8 @@ function mapApiRecord(record: KtoRecord, region: Region): TravelItem | null {
     regionSlug: region.slug,
     regionName: region.name,
     address: plainText(value(record, "addr1")),
+    location: location(record),
+    sigunguCode: sigunguCode(record),
     description: plainText(value(record, "overview")) || undefined,
     imageUrl: photo?.url,
     imageLicense: photo?.license,

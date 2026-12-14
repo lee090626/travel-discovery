@@ -9,7 +9,8 @@
 `data/kto-snapshot.json`. 빌드는 TourAPI를 직접 부르지 않고 이 파일만 읽는다. `scripts/fetch-travel-data.mjs`가 매일 03:00 KST(GitHub Actions)에 갱신한다.
 
 - `regions`: 지역 코드별 목록 레코드. 목록 API 응답이라 설명(overview)이 없다.
-- `details`: 장소 id별 상세 레코드(overview, homepage, tel).
+- `details`: 장소 id별 상세 레코드(overview, homepage, tel, 위치).
+- 위치: `mapx`/`mapy`(경도/위도)와 법정동 시군구 코드(`lDongRegnCd` + `lDongSignguCd`). 목록과 상세 양쪽에서 받고, 목록 값이 우선이다. 위치 수집 이전에 받은 상세에는 `located`가 없어 한 번 다시 받는다. 새 장소와 바뀐 장소를 먼저 받고 남는 한도로 채운다. 코드에서는 `TravelItem.location`, `TravelItem.sigunguCode`.
 
 ## 장소 생명주기
 
