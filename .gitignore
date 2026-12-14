@@ -9,6 +9,8 @@ out/
 .DS_Store
 output/
 /*.md
+!/AGENTS.md
+!/CLAUDE.md
 graphify-out/
 .playwright-cli/
 .playwright-mcp/
