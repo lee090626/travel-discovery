@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "sh scripts/lint-changed.sh && depcruise app components lib --config .dependency-cruiser.cjs",
     "test": "vitest run",
+    "check": "sh scripts/check.sh",
     "test:smoke": "playwright install chromium --only-shell && next build && playwright test"
   },
   "dependencies": {

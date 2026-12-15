@@ -8,6 +8,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Check command
+
+`npm run check` (typecheck → lint → test; stops at the first failure) is the check command: run it before finishing a change, and give it to the `implementer` agent as its check command.
+
 ## Agent skills
 
 ### Issue tracker
