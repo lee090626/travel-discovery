@@ -112,12 +112,13 @@ const unmapped = festivals.filter((record) => !record.areacode);
 if (unmapped.length) console.warn(`festivals: ${unmapped.length} with unknown lDongRegnCd (${[...new Set(unmapped.map((record) => record.lDongRegnCd))].join(", ")})`);
 console.log(`festivals: ${festivals.length - unmapped.length} assigned to regions`);
 const regionRecords = await mapLimit(AREA_CODES, (areaCode) => fetchRegion(areaCode, festivals));
-// The list API returns a shifting window of places, so keep places from earlier runs
-// (except events, which expire) instead of letting them drop off the site.
+// The list APIs return a shifting window, so keep records from earlier runs instead of
+// letting them drop off the site. Events stay too: once they end (or the festival API
+// drops them) their URLs remain as noindex pages marked ended instead of turning 404.
 const regions = Object.fromEntries(AREA_CODES.map((code, index) => {
   const fresh = regionRecords[index];
   const freshIds = new Set(fresh.map((record) => String(record.contentid)));
-  const kept = (previous.regions?.[code] || []).filter((record) => record.contenttypeid !== "15" && !freshIds.has(String(record.contentid)));
+  const kept = (previous.regions?.[code] || []).filter((record) => !freshIds.has(String(record.contentid)));
   return [code, [...fresh, ...kept].sort((a, b) => String(a.contentid).localeCompare(String(b.contentid)))];
 }));
 const records = Object.values(regions).flat();
