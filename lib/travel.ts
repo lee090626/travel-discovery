@@ -314,7 +314,7 @@ type KtoSnapshot = {
 };
 
 // Built by `npm run data:fetch`; pages only read this file, never the live API.
-// ended: false → 목록에 노출할 장소와 진행 중·예정 행사, true → 스냅샷에 아직 남은 종료된 행사만.
+// ended: false → 목록에 노출할 장소와 진행 중·예정 행사, true → 종료된 행사만.
 function getKtoRegionItems(region: Region, ended = false) {
   const { regions, details } = snapshot as KtoSnapshot;
   const today = koreaDateKey();
@@ -395,8 +395,8 @@ export async function getTravelItem(id: string): Promise<TravelItem | undefined>
   return (await getAllTravelItems()).find((item) => item.id === id);
 }
 
-// 끝난 행사는 목록·사이트맵에서 빠지지만, 이미 수집된 URL이 바로 404가 되지 않도록
-// 스냅샷에 남아 있는 동안(수집 범위상 시작일 기준 약 30일) noindex 페이지로 남긴다.
+// 끝난 행사는 목록·사이트맵에서 빠지지만, 이미 수집된 URL이 404가 되지 않도록
+// noindex 페이지로 계속 남긴다. 수집 스크립트가 행사를 스냅샷에서 지우지 않는다.
 export async function getEndedEventItems() {
   return REGIONS.flatMap((region) => getKtoRegionItems(region, true));
 }
