@@ -83,3 +83,23 @@ test("검색엔진용 정보: 구조화 데이터와 설명, RSS가 들어 있�
   }
   expect(await (await request.get("/rss.xml")).text()).toContain("<rss");
 });
+
+test("장소 카드는 미리 받지 않고, 누르면 새로고침 없이 이동한다", async ({ page }) => {
+  const placeRequests: string[] = [];
+  let documents = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.startsWith("/places/")) placeRequests.push(request.url());
+    if (request.resourceType() === "document") documents += 1;
+  });
+  await open(page, "/regions/busan");
+  await page.waitForLoadState("networkidle");
+  const card = page.locator(".place-card-link").first();
+  await card.hover();
+  await page.waitForTimeout(500);
+  expect(placeRequests).toEqual([]);
+
+  await card.click();
+  await expect(page).toHaveURL(/\/places\//);
+  await expect(page.locator(".source-note")).toBeVisible();
+  expect(documents).toBe(1);
+});
