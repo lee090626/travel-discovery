@@ -4,13 +4,13 @@ import { notFound } from "next/navigation";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
-import { AffiliateLink, Breadcrumbs, CollectionCard, PlaceGallery, PlaceList, SourceNote } from "@/components/travel-ui";
+import { AffiliateLink, Breadcrumbs, CollectionCard, NearbyList, PlaceGallery, PlaceList, SourceNote } from "@/components/travel-ui";
 import { Icon } from "@/components/icons";
 import { ShareButton } from "@/components/share-button";
 import { VisitRecorder } from "@/components/visit-recorder";
 import { getCollections } from "@/lib/collections";
-import { eventPeriod, getAllTravelItems, getEndedEventItems, getTheme, getTravelPage } from "@/lib/travel";
-import { JsonLd, canonicalUrl, pageMetadata, parseUpdatedAt } from "@/lib/seo";
+import { eventPeriod, getAllTravelItems, getEndedEventItems, getNearbyItems, getTheme, getTravelPage } from "@/lib/travel";
+import { JsonLd, pageMetadata, placeDescription, placeJsonLd, placeTitle } from "@/lib/seo";
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -33,9 +33,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const page = await getTravelPage(id);
   if (!page) return pageMetadata("여행지 정보", "출처가 있는 국내 여행 정보를 확인해 보세요.", "/places");
   const { item, ended } = page;
-  const description = item.description || item.address || item.title + "의 관광 정보를 확인해 보세요.";
-  const title = item.regionName ? item.title + " - " + item.regionName + " 여행 정보" : item.title;
-  const metadata = pageMetadata(ended ? "[종료] " + title : title, description, "/places/" + id, item.imageUrl);
+  const title = placeTitle(item);
+  const metadata = pageMetadata(ended ? "[종료] " + title : title, placeDescription(item), "/places/" + id, item.imageLicense ? item.imageUrl : undefined);
   // 끝난 행사는 404 대신 noindex로 검색 결과에서 자연스럽게 빠지게 한다.
   return ended ? { ...metadata, robots: { index: false, follow: true } } : metadata;
 }
@@ -49,40 +48,17 @@ export default async function PlacePage({ params }: PageProps) {
   const theme = getTheme(item.themeSlug);
   const [allItems, collections] = await Promise.all([getAllTravelItems(), getCollections()]);
   const inCollections = collections.filter((group) => group.items.some((entry) => entry.id === item.id));
+  const nearby = getNearbyItems(item, allItems);
+  const nearbyIds = new Set(nearby.map((entry) => entry.item.id));
   // 같은 지역·테마 장소를 현재 장소 다음 순서부터 골라, 페이지마다 서로 다른 장소로 링크가 퍼지게 한다.
   const peers = allItems.filter((entry) => entry.regionSlug === item.regionSlug && entry.themeSlug === item.themeSlug);
   const start = peers.findIndex((entry) => entry.id === item.id) + 1;
-  const related = [...peers.slice(start), ...peers.slice(0, start)].filter((entry) => entry.id !== item.id).slice(0, 4);
+  const related = [...peers.slice(start), ...peers.slice(0, start)].filter((entry) => entry.id !== item.id && !nearbyIds.has(entry.id)).slice(0, 4);
   const period = eventPeriod(item);
-  const url = canonicalUrl("/places/" + item.id);
   const isEvent = item.contentTypeId === "15";
-  const isoDate = (v?: string) => (v && v.length === 8 ? v.slice(0, 4) + "-" + v.slice(4, 6) + "-" + v.slice(6, 8) : undefined);
-  const jsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": isEvent ? "Event" : "TouristAttraction",
-      name: item.title,
-      description: item.description,
-      image: item.imageUrl,
-      url,
-      ...(isEvent
-        ? { startDate: isoDate(item.eventStartDate), endDate: isoDate(item.eventEndDate), location: { "@type": "Place", name: item.title, address: item.address } }
-        : { address: item.address }),
-      dateModified: parseUpdatedAt(item.updatedAt)?.toISOString(),
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { name: "지역별", path: "/regions" },
-        ...(item.regionSlug ? [{ name: item.regionName, path: "/regions/" + item.regionSlug }] : []),
-        { name: item.title, path: "/places/" + item.id },
-      ].map((crumb, index) => ({ "@type": "ListItem", position: index + 1, name: crumb.name, item: canonicalUrl(crumb.path) })),
-    },
-  ];
   return (
     <div className="page-container detail-page">
-      <JsonLd data={jsonLd} />
+      <JsonLd data={placeJsonLd(item)} />
       <VisitRecorder id={item.id} title={item.title} regionSlug={item.regionSlug} regionName={item.regionName} themeName={theme?.name} imageUrl={item.imageLicense ? item.imageUrl : undefined} period={period || undefined} eventEnd={isEvent ? item.eventEndDate : undefined} />
       <Breadcrumbs items={[
         { label: "지역별", href: "/regions" },
@@ -142,6 +118,12 @@ export default async function PlacePage({ params }: PageProps) {
                   <CollectionCard key={collection.slug} slug={collection.slug} title={collection.title} summary={collection.summary} count={items.length} index={index} />
                 ))}
               </div>
+            </section>
+          ) : null}
+          {nearby.length ? (
+            <section className="content-section" aria-labelledby="place-nearby-title">
+              <Heading level={2} id="place-nearby-title">{item.title} 근처 가볼만한 곳</Heading>
+              <NearbyList entries={nearby} />
             </section>
           ) : null}
           {related.length ? (

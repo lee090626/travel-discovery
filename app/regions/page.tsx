@@ -3,18 +3,22 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { RegionCard, Breadcrumbs } from "@/components/travel-ui";
 import { getAllTravelItems, getAvailableRegions } from "@/lib/travel";
-import { pageMetadata } from "@/lib/seo";
+import { JsonLd, listingJsonLd, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata(
-  "지역별 여행지",
-  "여행지가 있는 지역을 고르고 한국관광공사 관광 정보를 둘러보세요.",
-  "/regions",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  const [regions, items] = await Promise.all([getAvailableRegions(), getAllTravelItems()]);
+  return pageMetadata(
+    "지역별 국내 여행지",
+    regions.map((region) => region.shortName || region.name).join(", ") + " " + regions.length + "개 시·도의 여행지와 축제·행사 " + items.length.toLocaleString("ko-KR") + "곳을 지역별로 둘러보세요.",
+    "/regions",
+  );
+}
 
 export default async function RegionsPage() {
   const [regions, items] = await Promise.all([getAvailableRegions(), getAllTravelItems()]);
   return (
     <div className="page-container listing-page">
+      <JsonLd data={listingJsonLd({ name: "지역별", entries: regions.map((region) => ({ name: region.name, path: "/regions/" + region.slug })), crumbs: [{ name: "지역별", path: "/regions" }] })} />
       <Breadcrumbs items={[{ label: "지역별" }]} />
       <header className="page-intro">
         <img className="intro-mascot" src="/images/mascot-map.webp" alt="지도를 펼친 뽈뽈이" width={160} height={160} />

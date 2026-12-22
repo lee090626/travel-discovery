@@ -6,11 +6,20 @@ import { RecentVisits } from "@/components/recent-visits";
 import { CollectionCard, FeaturedPlace, PlaceList, RegionCard, SectionHeading, ThemePill } from "@/components/travel-ui";
 import { getCollections } from "@/lib/collections";
 import { getAllTravelItems, getAvailableRegions, getListedThemeGroups, groupEventsByDate } from "@/lib/travel";
-import { JsonLd, SITE_NAME, canonicalUrl } from "@/lib/seo";
+import { JsonLd, homeJsonLd, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: canonicalUrl("/") },
-};
+const HOME_TITLE = "뽈뽈 | 국내 여행지 추천과 이번 주말 축제";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [regions, items] = await Promise.all([getAvailableRegions(), getAllTravelItems()]);
+  const events = items.filter((item) => item.contentTypeId === "15").length;
+  const metadata = pageMetadata(
+    HOME_TITLE,
+    "전국 " + regions.length + "개 시·도의 국내 여행지 " + (items.length - events).toLocaleString("ko-KR") + "곳과 진행 중이거나 예정된 축제·행사 " + events + "개를 지역과 테마로 찾아보세요. 한국관광공사 정보를 매일 새로 받아요.",
+    "/",
+  );
+  return { ...metadata, title: { absolute: HOME_TITLE } };
+}
 
 export default async function HomePage() {
   const [regions, items, collections] = await Promise.all([getAvailableRegions(), getAllTravelItems(), getCollections()]);
@@ -23,15 +32,7 @@ export default async function HomePage() {
 
   return (
     <div className="page-container home-page">
-      <JsonLd data={{
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        name: SITE_NAME,
-        url: canonicalUrl("/"),
-        inLanguage: "ko-KR",
-        description: "한국관광공사 TourAPI 정보를 바탕으로 지역과 테마별 국내 여행지와 행사를 소개합니다.",
-        potentialAction: { "@type": "SearchAction", target: canonicalUrl("/search") + "?q={search_term_string}", "query-input": "required name=search_term_string" },
-      }} />
+      <JsonLd data={homeJsonLd()} />
       <section className="hero">
         <div className="hero-copy">
           <img className="hero-mascot" src="/images/mascot.webp" alt="여행 가방을 멘 마스코트 뽈뽈이" width={96} height={96} />

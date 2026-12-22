@@ -3,18 +3,19 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { AffiliateLink, Breadcrumbs, RegionStayLinks, PlaceList, SectionHeading, ThemePill } from "@/components/travel-ui";
 import { getAllTravelItems, getListedEventMonths, groupEventsByDate, monthLabel } from "@/lib/travel";
-import { JsonLd, listingJsonLd, pageMetadata } from "@/lib/seo";
+import { JsonLd, latestUpdate, listingJsonLd, pageMetadata, placeEntries } from "@/lib/seo";
+import { eventsSummary } from "@/lib/summary";
 import { ShareButton } from "@/components/share-button";
 
 function shortDate(dateKey: string) {
   return Number(dateKey.slice(4, 6)) + "월 " + Number(dateKey.slice(6, 8)) + "일";
 }
 
-export function generateMetadata(): Metadata {
-  const { saturday, sunday } = groupEventsByDate([]);
+export async function generateMetadata(): Promise<Metadata> {
+  const { saturday, sunday, weekend } = groupEventsByDate(await getAllTravelItems());
   return pageMetadata(
     "이번 주말 축제 (" + shortDate(saturday) + "–" + shortDate(sunday) + ") · 전국 행사 일정",
-    "이번 주말에 열리는 전국 축제와 행사, 앞으로 한 달 안에 시작하는 행사를 날짜순으로 모았어요.",
+    eventsSummary("이번 주말(" + shortDate(saturday) + "–" + shortDate(sunday) + ")", weekend),
     "/events",
   );
 }
@@ -25,14 +26,16 @@ export default async function EventsPage() {
   const months = getListedEventMonths(items);
   const weekendRegions = [...new Map(weekend.map((item) => [item.regionSlug, { slug: item.regionSlug, name: item.regionName }])).values()];
 
+  const summary = eventsSummary("이번 주말(" + shortDate(saturday) + "–" + shortDate(sunday) + ")", weekend);
+
   return (
     <div className="page-container listing-page">
-      <JsonLd data={listingJsonLd("이번 주말 축제·행사", [...weekend, ...nextMonth], [{ name: "이번 주말 행사", path: "/events" }])} />
+      <JsonLd data={listingJsonLd({ name: "이번 주말 축제·행사", description: summary, entries: placeEntries([...weekend, ...nextMonth]), modified: latestUpdate([...weekend, ...nextMonth]), crumbs: [{ name: "이번 주말 행사", path: "/events" }] })} />
       <Breadcrumbs items={[{ label: "이번 주말 행사" }]} />
       <header className="page-intro">
         <img className="intro-mascot" src="/images/mascot.webp" alt="뽈뽈이" width={160} height={160} />
         <Heading level={1}>이번 주말엔<br />어디서 축제가 열릴까요?</Heading>
-        <Text as="p">한국관광공사 행사 정보를 매일 새로 받아 날짜순으로 정리해요.</Text>
+        <Text as="p">{summary} 한국관광공사 정보를 매일 새로 받아요.</Text>
         <ShareButton title="이번 주말 축제·행사" />
       </header>
       {months.length ? (

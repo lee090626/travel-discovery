@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { Breadcrumbs, PlaceCard } from "@/components/travel-ui";
+import { Breadcrumbs } from "@/components/travel-ui";
 import { SearchResults } from "@/components/search-results";
 import { SearchForm } from "@/components/astryx-search-form";
-import { getAllTravelItems } from "@/lib/travel";
 
 export const metadata: Metadata = {
   title: "여행지 검색",
@@ -13,13 +12,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default async function SearchPage() {
-  const entries = (await getAllTravelItems()).map((item) => ({
-    id: item.id,
-    haystack: [item.title, item.regionName, item.address, item.description].join(" ").toLocaleLowerCase("ko-KR"),
-    card: <PlaceCard item={item} />,
-  }));
-
+export default function SearchPage() {
   return (
     <div className="page-container listing-page">
       <Breadcrumbs items={[{ label: "여행지 검색" }]} />
@@ -30,7 +23,7 @@ export default async function SearchPage() {
       </header>
       {/* 검색어는 클라이언트에서 읽으므로, 그 전에도 검색 폼이 HTML과 첫 화면에 보이게 한다. */}
       <Suspense fallback={<SearchForm restoreDraft={false} />}>
-        <SearchResults entries={entries} />
+        <SearchResults />
       </Suspense>
       {/* 정적 사이트라 결과는 브라우저에서만 계산된다. 자바스크립트가 꺼져 있으면 둘러볼 곳을 안내한다. */}
       <noscript>

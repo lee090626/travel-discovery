@@ -58,3 +58,28 @@ test("지역 목록에서 여행지 상세로 이어진다", async ({ page }) =>
   await expect(page).toHaveURL(/\/places\//);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title as string);
 });
+
+test("링크는 마우스를 올리기 전까지 다른 페이지를 미리 받지 않는다", async ({ page }) => {
+  const prefetched: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("_rsc=")) prefetched.push(request.url());
+  });
+  await open(page, "/");
+  await page.waitForLoadState("networkidle");
+  expect(prefetched).toEqual([]);
+
+  await page.getByRole("navigation", { name: "둘러보기" }).getByRole("link", { name: /지역별로/ }).hover();
+  await expect.poll(() => prefetched.some((url) => url.includes("/regions"))).toBe(true);
+});
+
+test("검색엔진용 정보: 구조화 데이터와 설명, RSS가 들어 있다", async ({ page, request }) => {
+  const id = (await (await request.get("/search-index.json")).json()).places[0].id;
+  for (const [path, type] of [["/", "WebSite"], ["/regions/busan", "CollectionPage"], ["/events", "CollectionPage"], ["/places/" + id, "WebPage"]]) {
+    await open(page, path);
+    const data = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) as string);
+    expect(data["@graph"].map((node: { "@type": string }) => node["@type"]), path).toContain(type);
+    await expect(page.locator('meta[name="description"]'), path).toHaveAttribute("content", /.{30,}/);
+    await expect(page.locator("h1"), path).toHaveCount(1);
+  }
+  expect(await (await request.get("/rss.xml")).text()).toContain("<rss");
+});
