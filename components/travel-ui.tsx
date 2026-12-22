@@ -4,9 +4,10 @@ import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import Image from "next/image";
 import { Icon } from "@/components/icons";
+import { PlaceCardView } from "@/components/place-card";
 import { ShowMore } from "@/components/show-more";
 import type { Region, Theme, TravelItem } from "@/lib/travel";
-import { eventPeriod, getTheme } from "@/lib/travel";
+import { eventPeriod, getTheme, updatedDate } from "@/lib/travel";
 import { RENTAL_URL, stayUrl, tourOffer } from "@/lib/affiliate";
 import { ShareButton } from "@/components/share-button";
 
@@ -29,7 +30,8 @@ export function FeaturedPlace({ item }: { item: TravelItem }) {
             src={photo.url}
             alt={item.title + " 한국관광공사 대표 사진"}
             fill
-            priority
+            preload
+            fetchPriority="high"
             unoptimized
             sizes="(max-width: 900px) 100vw, 52vw"
           />
@@ -42,7 +44,7 @@ export function FeaturedPlace({ item }: { item: TravelItem }) {
           <Text as="p" className="featured-place-meta">{item.regionName}{theme ? " · " + theme.name : ""}</Text>
         </div>
         <Link className="featured-place-link" href={"/places/" + item.id}>
-          자세히 보기 <Icon name="arrow" size={17} />
+          <span className="visually-hidden">{item.title} </span>자세히 보기 <Icon name="arrow" size={17} />
         </Link>
       </div>
     </aside>
@@ -135,13 +137,12 @@ export function ThemePill({ theme, href, label, current }: { theme?: Theme; href
   );
 }
 
-export function RegionBanner({ title, description, count }: { title: string; description: string; count: number }) {
+export function RegionBanner({ title, description }: { title: string; description: string }) {
   return (
     <header className="region-banner">
       <div>
         <Heading level={1}>{title}</Heading>
         <Text as="p">{description}</Text>
-        <span className="region-banner-count">여행지 {count}곳</span>
         <ShareButton title={title + " 여행지"} />
       </div>
       <img className="intro-mascot" src="/images/mascot-map.webp" alt="지도를 펼친 뽈뽈이" width={160} height={160} />
@@ -164,32 +165,20 @@ export function RegionThemeNav({ regionSlug, themes, current }: { regionSlug: st
   );
 }
 
-export function PlaceCard({ item, hideRegion, hideTheme }: { item: TravelItem; hideRegion?: boolean; hideTheme?: boolean }) {
+export function PlaceCard({ item, hideRegion, hideTheme, distance }: { item: TravelItem; hideRegion?: boolean; hideTheme?: boolean; distance?: string }) {
   const theme = getTheme(item.themeSlug);
-  const period = eventPeriod(item);
-  const photo = item.imageUrl && item.imageLicense
-    ? { url: item.imageUrl, license: item.imageLicense }
-    : undefined;
   return (
-    <article className="place-card">
-      <Link className="place-card-link" href={"/places/" + item.id}>
-        <span className={"place-card-photo theme-" + item.themeSlug}>
-          {photo ? (
-            <Image src={photo.url} alt="" fill sizes="(max-width: 680px) 100vw, 360px" unoptimized />
-          ) : (
-            <Icon name={theme?.icon || "compass"} size={34} />
-          )}
-        </span>
-        <span className="place-card-copy">
-          {theme && !hideTheme ? <span className="place-card-theme">{theme.name}</span> : null}
-          <strong>{item.title}</strong>
-          <span className="place-meta">
-            {hideRegion ? null : <span>{item.regionName}</span>}
-            {period ? <span>{period}</span> : null}
-          </span>
-        </span>
-      </Link>
-    </article>
+    <PlaceCardView
+      id={item.id}
+      title={item.title}
+      themeSlug={item.themeSlug}
+      themeName={hideTheme ? undefined : theme?.name}
+      icon={theme?.icon}
+      regionName={hideRegion ? undefined : item.regionName}
+      period={eventPeriod(item)}
+      distance={distance}
+      photoUrl={item.imageLicense ? item.imageUrl : undefined}
+    />
   );
 }
 
@@ -204,7 +193,7 @@ export function PlaceGallery({ item }: { item: TravelItem }) {
   return (
     <>
     <section className="detail-gallery" aria-label={item.title + " 사진"}>
-      {photos.slice(0, 8).map((photo) => (
+      {photos.slice(0, 8).map((photo, index) => (
         <figure className="detail-photo" key={photo.url}>
           <div className="detail-photo-image">
             <Image
@@ -212,6 +201,9 @@ export function PlaceGallery({ item }: { item: TravelItem }) {
               alt={photo.name ? item.title + " 사진: " + photo.name : item.title + " 관광 사진"}
               fill
               sizes="(max-width: 680px) 100vw, (max-width: 1000px) 50vw, 520px"
+              // 첫 사진이 상세 페이지에서 가장 크게 보이는 요소라 늦게 불러오면 LCP가 밀린다.
+              preload={index === 0}
+              fetchPriority={index === 0 ? "high" : undefined}
               unoptimized
             />
           </div>
@@ -233,11 +225,23 @@ export function PlaceList({ items, listId, hideRegion, hideTheme }: { items: Tra
   );
 }
 
+export function NearbyList({ entries }: { entries: { item: TravelItem; km: number }[] }) {
+  return (
+    <ShowMore listId="nearby">
+      {entries.map(({ item, km }) => (
+        <PlaceCard key={item.id} item={item} hideRegion distance={"직선거리 " + (km < 1 ? Math.max(10, Math.round(km * 100) * 10) + "m" : km.toFixed(1) + "km")} />
+      ))}
+    </ShowMore>
+  );
+}
+
 export function SourceNote({ item }: { item: TravelItem }) {
+  const updated = updatedDate(item);
   return (
     <div className="source-note">
       <span>정보 출처</span>
       <strong>{item.sourceName}</strong>
+      {updated ? <span>정보 수정일 <time dateTime={updated.replace(/\./g, "-")}>{updated}</time></span> : null}
       <Link href={item.sourceUrl} target="_blank" rel="noreferrer" isExternalLink>
         원문 확인 <Icon name="arrow" size={15} />
       </Link>

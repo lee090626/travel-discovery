@@ -19,17 +19,26 @@ export function ScrollKeeper() {
   useEffect(() => {
     const page = pageKeyOf(pathname, window.location.search);
 
+    let stopRestoring = () => {};
     if (!restoredFirstPage) {
       restoredFirstPage = true;
       const y = isResumedLoad() ? loadPageValue("scroll", page) : undefined;
-      // 펼친 목록(ShowMore)이 다시 그려져 페이지가 길어질 때까지 몇 프레임 동안 다시 시도한다.
+      // 펼친 목록(ShowMore)이나 검색 결과가 그려져 페이지가 길어질 때까지 다시 시도하되, 사용자가 직접 움직이면 멈춘다.
       if (y) {
-        let frames = 0;
+        const deadline = performance.now() + 5000;
+        let frame = 0;
+        const inputs = ["wheel", "touchstart", "pointerdown", "keydown"];
+        stopRestoring = () => {
+          cancelAnimationFrame(frame);
+          for (const type of inputs) window.removeEventListener(type, stopRestoring);
+        };
+        for (const type of inputs) window.addEventListener(type, stopRestoring, { passive: true });
         const tryScroll = () => {
           window.scrollTo(0, y);
-          if (Math.abs(window.scrollY - y) > 1 && ++frames < 30) requestAnimationFrame(tryScroll);
+          if (Math.abs(window.scrollY - y) > 1 && performance.now() < deadline) frame = requestAnimationFrame(tryScroll);
+          else stopRestoring();
         };
-        requestAnimationFrame(tryScroll);
+        frame = requestAnimationFrame(tryScroll);
       }
     }
 
@@ -42,6 +51,7 @@ export function ScrollKeeper() {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pagehide", store);
     return () => {
+      stopRestoring();
       clearTimeout(timer);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pagehide", store);

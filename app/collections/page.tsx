@@ -3,7 +3,7 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Breadcrumbs, CollectionCard } from "@/components/travel-ui";
 import { getCollections } from "@/lib/collections";
-import { pageMetadata } from "@/lib/seo";
+import { JsonLd, listingJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata(
   "뽈뽈이가 고른 여행지 모음",
@@ -15,6 +15,7 @@ export default async function CollectionsPage() {
   const collections = await getCollections();
   return (
     <div className="page-container listing-page">
+      <JsonLd data={listingJsonLd({ name: "여행지 모음", entries: collections.map(({ collection }) => ({ name: collection.title, path: "/collections/" + collection.slug })), crumbs: [{ name: "여행지 모음", path: "/collections" }] })} />
       <Breadcrumbs items={[{ label: "여행지 모음" }]} />
       <header className="page-intro">
         <img className="intro-mascot" src="/images/mascot-map.webp" alt="지도를 펼친 뽈뽈이" width={160} height={160} />

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AffiliateLink, Breadcrumbs, PlaceList, RegionBanner, RegionThemeNav } from "@/components/travel-ui";
 import { getAvailableRegions, getRegion, getRegionItems, getRegionThemeItems, getTheme, getListedThemeGroups } from "@/lib/travel";
-import { JsonLd, listingJsonLd, pageMetadata } from "@/lib/seo";
+import { JsonLd, latestUpdate, listingJsonLd, pageMetadata, placeEntries, themeSearchLabel } from "@/lib/seo";
+import { countLabel, regionThemeSummary } from "@/lib/summary";
 
 type PageProps = { params: Promise<{ region: string; theme: string }> };
 
@@ -22,9 +23,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const region = getRegion(regionSlug);
   const theme = getTheme(themeSlug);
   if (!region || !theme) return pageMetadata("지역 테마 여행", "지역과 테마에 맞는 여행 정보를 둘러보세요.", "/regions");
+  const label = themeSearchLabel(theme.slug);
+  const items = getRegionThemeItems(await getRegionItems(regionSlug), themeSlug);
   return pageMetadata(
-    region.name + " " + theme.name + " 여행",
-    region.name + "의 " + theme.name + " 여행 정보를 모았어요. 출처가 있는 장소와 행사 정보를 확인해 보세요.",
+    (region.shortName || region.name) + " " + label + " " + countLabel(items),
+    regionThemeSummary(region.name, label, items),
     "/regions/" + regionSlug + "/" + themeSlug,
   );
 }
@@ -40,22 +43,25 @@ export default async function RegionThemePage({ params }: PageProps) {
   const themeGroups = getListedThemeGroups(regionItems);
   if (!themeGroups.some((group) => group.theme.slug === themeSlug)) notFound();
 
+  const label = themeSearchLabel(theme.slug);
+  const heading = (region.shortName || region.name) + " " + label;
+  const summary = regionThemeSummary(region.name, label, items);
+
   return (
     <div className="page-container listing-page">
-      <JsonLd data={listingJsonLd(region.name + " " + theme.name + " 여행", items, [
+      <JsonLd data={listingJsonLd({ name: heading, description: summary, entries: placeEntries(items), modified: latestUpdate(items), crumbs: [
         { name: "지역별", path: "/regions" },
         { name: region.name, path: "/regions/" + regionSlug },
         { name: theme.name, path: "/regions/" + regionSlug + "/" + themeSlug },
-      ])} />
+      ] })} />
       <Breadcrumbs items={[
         { label: "지역별", href: "/regions" },
         { label: region.name, href: "/regions/" + regionSlug },
         { label: theme.name },
       ]} />
       <RegionBanner
-        title={region.name + " " + theme.name}
-        description={theme.description}
-        count={items.length}
+        title={heading}
+        description={summary}
       />
       <RegionThemeNav regionSlug={regionSlug} themes={themeGroups.map((group) => group.theme)} current={themeSlug} />
       <section className="content-section last-section" aria-label="장소 목록">

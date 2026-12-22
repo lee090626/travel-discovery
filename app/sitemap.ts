@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getSiteOrigin, parseUpdatedAt } from "@/lib/seo";
+import { getSiteOrigin, latestUpdate, parseUpdatedAt } from "@/lib/seo";
 import { getCollections } from "@/lib/collections";
 import { getAllTravelItems, getAvailableRegions, getListedEventMonths, getRegionItems, getListedThemeGroups } from "@/lib/travel";
 
@@ -20,12 +20,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: origin + "/themes", changeFrequency: "weekly", priority: 0.8 },
     { url: origin + "/collections", changeFrequency: "weekly", priority: 0.8 },
     { url: origin + "/events", changeFrequency: "daily", priority: 0.8 },
-    ...collections.map(({ collection }) => ({ url: origin + "/collections/" + collection.slug, changeFrequency: "weekly" as const, priority: 0.7 })),
+    ...collections.map(({ collection, items: collectionItems }) => ({ url: origin + "/collections/" + collection.slug, lastModified: latestUpdate(collectionItems), changeFrequency: "weekly" as const, priority: 0.7 })),
   ];
 
   for (const { region, items: regionItems } of regionGroups) {
     routes.push({
       url: origin + "/regions/" + region.slug,
+      lastModified: latestUpdate(regionItems),
       changeFrequency: "weekly",
       priority: 0.7,
     });
@@ -33,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const { theme, items: themeItems } of getListedThemeGroups(regionItems)) {
       routes.push({
         url: origin + "/regions/" + region.slug + "/" + theme.slug,
+        lastModified: latestUpdate(themeItems),
         changeFrequency: "weekly",
         priority: 0.6,
       });
@@ -42,19 +44,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const { theme, items: themeItems } of getListedThemeGroups(items)) {
     routes.push({
       url: origin + "/themes/" + theme.slug,
+      lastModified: latestUpdate(themeItems),
       changeFrequency: "weekly",
       priority: 0.6,
     });
   }
 
-  for (const { month } of getListedEventMonths(items)) {
-    routes.push({ url: origin + "/events/" + month, changeFrequency: "daily", priority: 0.7 });
+  for (const { month, items: monthItems } of getListedEventMonths(items)) {
+    routes.push({ url: origin + "/events/" + month, lastModified: latestUpdate(monthItems), changeFrequency: "daily", priority: 0.7 });
   }
 
   for (const item of items) {
     routes.push({
       url: origin + "/places/" + item.id,
       lastModified: parseUpdatedAt(item.updatedAt),
+      images: item.imageUrl && item.imageLicense ? [item.imageUrl] : undefined,
       changeFrequency: "monthly",
       priority: 0.5,
     });

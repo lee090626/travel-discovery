@@ -3,19 +3,24 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Breadcrumbs, ThemeCard } from "@/components/travel-ui";
 import { getAllTravelItems, getListedThemeGroups } from "@/lib/travel";
-import { pageMetadata } from "@/lib/seo";
+import { countLabel } from "@/lib/summary";
+import { JsonLd, listingJsonLd, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata(
-  "테마별 여행지",
-  "자연과 바다, 역사와 문화 등 관심 있는 테마로 국내 여행지를 찾아보세요.",
-  "/themes",
-);
+export async function generateMetadata(): Promise<Metadata> {
+  const themes = getListedThemeGroups(await getAllTravelItems());
+  return pageMetadata(
+    "테마별 국내 여행지",
+    themes.map(({ theme, items }) => theme.name + " " + countLabel(items)).join(", ") + ". 관심 있는 테마로 국내 여행지를 찾아보세요.",
+    "/themes",
+  );
+}
 
 export default async function ThemesPage() {
   const items = await getAllTravelItems();
   const themes = getListedThemeGroups(items);
   return (
     <div className="page-container listing-page">
+      <JsonLd data={listingJsonLd({ name: "테마별", entries: themes.map(({ theme }) => ({ name: theme.name, path: "/themes/" + theme.slug })), crumbs: [{ name: "테마별", path: "/themes" }] })} />
       <Breadcrumbs items={[{ label: "테마별" }]} />
       <header className="page-intro">
         <img className="intro-mascot" src="/images/mascot-camera.webp" alt="카메라를 든 뽈뽈이" width={160} height={160} />

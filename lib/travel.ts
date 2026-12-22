@@ -5,6 +5,8 @@ export type ThemeSlug = "nature" | "culture" | "outdoor" | "courses" | "food" | 
 export type Region = {
   slug: string;
   name: string;
+  /** 검색할 때 흔히 쓰는 짧은 이름. name과 같으면 비운다. */
+  shortName?: string;
   areaCode: string;
   summary?: string;
 };
@@ -58,14 +60,14 @@ export const REGIONS: Region[] = [
   { slug: "ulsan", name: "울산", areaCode: "7" },
   { slug: "sejong", name: "세종", areaCode: "8" },
   { slug: "gyeonggi", name: "경기도", areaCode: "31" },
-  { slug: "gangwon", name: "강원특별자치도", areaCode: "32", summary: "동해 바다와 호수, 역사 공간을 따라 여행을 계획해 보세요." },
-  { slug: "chungbuk", name: "충청북도", areaCode: "33" },
-  { slug: "chungnam", name: "충청남도", areaCode: "34" },
-  { slug: "gyeongbuk", name: "경상북도", areaCode: "35" },
-  { slug: "gyeongnam", name: "경상남도", areaCode: "36" },
-  { slug: "jeonbuk", name: "전북특별자치도", areaCode: "37", summary: "한옥마을과 전통문화가 있는 전주를 중심으로 둘러보세요." },
-  { slug: "jeonnam", name: "전라남도", areaCode: "38" },
-  { slug: "jeju", name: "제주특별자치도", areaCode: "39" },
+  { slug: "gangwon", name: "강원특별자치도", shortName: "강원도", areaCode: "32", summary: "동해 바다와 호수, 역사 공간을 따라 여행을 계획해 보세요." },
+  { slug: "chungbuk", name: "충청북도", shortName: "충북", areaCode: "33" },
+  { slug: "chungnam", name: "충청남도", shortName: "충남", areaCode: "34" },
+  { slug: "gyeongbuk", name: "경상북도", shortName: "경북", areaCode: "35" },
+  { slug: "gyeongnam", name: "경상남도", shortName: "경남", areaCode: "36" },
+  { slug: "jeonbuk", name: "전북특별자치도", shortName: "전북", areaCode: "37", summary: "한옥마을과 전통문화가 있는 전주를 중심으로 둘러보세요." },
+  { slug: "jeonnam", name: "전라남도", shortName: "전남", areaCode: "38" },
+  { slug: "jeju", name: "제주특별자치도", shortName: "제주도", areaCode: "39" },
 ];
 
 export const THEMES: Theme[] = [
@@ -315,9 +317,22 @@ type KtoSnapshot = {
 
 // Built by `npm run data:fetch`; pages only read this file, never the live API.
 // ended: false → 목록에 노출할 장소와 진행 중·예정 행사, true → 종료된 행사만.
+// 페이지 3천여 개가 저마다 전체 장소를 읽으므로, 같은 날짜의 변환 결과는 한 번만 만들어 함께 쓴다.
+const regionItemsCache = new Map<string, TravelItem[]>();
+
 function getKtoRegionItems(region: Region, ended = false) {
-  const { regions, details } = snapshot as KtoSnapshot;
   const today = koreaDateKey();
+  const key = [region.slug, ended, today].join(":");
+  let items = regionItemsCache.get(key);
+  if (!items) {
+    items = readKtoRegionItems(region, ended, today);
+    regionItemsCache.set(key, items);
+  }
+  return items;
+}
+
+function readKtoRegionItems(region: Region, ended: boolean, today: string) {
+  const { regions, details } = snapshot as KtoSnapshot;
   return (regions[region.areaCode] || [])
     .filter((record) => {
       if (value(record, "contenttypeid") !== "15") return !ended;
@@ -382,6 +397,36 @@ export const MIN_LISTED_THEME_ITEMS = 2;
 
 export function getListedThemeGroups(items: TravelItem[]) {
   return getThemesWithItems(items).filter((group) => group.items.length >= MIN_LISTED_THEME_ITEMS);
+}
+
+export function updatedDate(item: TravelItem) {
+  return cleanDate((item.updatedAt || "").replace(/[^0-9]/g, "").slice(0, 8));
+}
+
+// 주소 두 번째 낱말의 시·군·구("서울특별시 종로구 …" → "종로구").
+export function cityName(item: TravelItem) {
+  const word = item.address?.split(" ")[1];
+  return word && /^[가-힣]+[시군구]$/.test(word) ? word : undefined;
+}
+
+const NEARBY_KM = 10;
+
+function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const rad = Math.PI / 180;
+  const h = Math.sin(((b.lat - a.lat) * rad) / 2) ** 2
+    + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lng - a.lng) * rad) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+
+// 직선거리 10km 안의 가까운 장소. 여행 코스는 좌표가 출발점 하나뿐이라 뺀다.
+export function getNearbyItems(item: TravelItem, items: TravelItem[], limit = 4) {
+  const origin = item.location;
+  if (!origin || item.contentTypeId === "25") return [];
+  return items
+    .flatMap((entry) => (entry.location && entry.id !== item.id && entry.contentTypeId !== "25" ? [{ item: entry, km: distanceKm(origin, entry.location) }] : []))
+    .filter((entry) => entry.km <= NEARBY_KM)
+    .sort((a, b) => a.km - b.km)
+    .slice(0, limit);
 }
 
 export function eventPeriod(item: TravelItem) {

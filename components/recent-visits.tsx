@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
+import { IntentLink as Link } from "@/components/intent-link";
 import { type Visit, clearVisits, loadVisits, restoreVisits, topRegion } from "@/components/visit-history";
 
 const SHOWN = 4;
