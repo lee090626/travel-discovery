@@ -317,9 +317,22 @@ type KtoSnapshot = {
 
 // Built by `npm run data:fetch`; pages only read this file, never the live API.
 // ended: false → 목록에 노출할 장소와 진행 중·예정 행사, true → 종료된 행사만.
+// 페이지 3천여 개가 저마다 전체 장소를 읽으므로, 같은 날짜의 변환 결과는 한 번만 만들어 함께 쓴다.
+const regionItemsCache = new Map<string, TravelItem[]>();
+
 function getKtoRegionItems(region: Region, ended = false) {
-  const { regions, details } = snapshot as KtoSnapshot;
   const today = koreaDateKey();
+  const key = [region.slug, ended, today].join(":");
+  let items = regionItemsCache.get(key);
+  if (!items) {
+    items = readKtoRegionItems(region, ended, today);
+    regionItemsCache.set(key, items);
+  }
+  return items;
+}
+
+function readKtoRegionItems(region: Region, ended: boolean, today: string) {
+  const { regions, details } = snapshot as KtoSnapshot;
   return (regions[region.areaCode] || [])
     .filter((record) => {
       if (value(record, "contenttypeid") !== "15") return !ended;
