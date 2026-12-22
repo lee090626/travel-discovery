@@ -20,7 +20,11 @@ const LIST_FIELDS = ["addr1", "areacode", "cat1", "contentid", "contenttypeid", 
 const DETAIL_FIELDS = ["homepage", "overview", "tel", ...LOCATION_FIELDS];
 const DETAIL_LIMIT = Number(process.env.DETAIL_LIMIT || 900);
 const CONCURRENCY = 3;
-const ATTEMPTS = 3;
+const REQUEST_TIMEOUT_MS = 30000;
+// Seconds to wait before each retry. One failed list request aborts the whole run, so lists
+// wait out a short TourAPI outage (about 8 minutes); a missed detail is fetched the next day.
+const LIST_RETRY_DELAYS = [5, 15, 30, 60, 120, 240];
+const DETAIL_RETRY_DELAYS = [1, 2];
 
 const serviceKey = process.env.KTO_SERVICE_KEY;
 if (!serviceKey) {
@@ -37,9 +41,14 @@ function pick(record, fields) {
   return Object.fromEntries(fields.filter((key) => record[key] !== undefined && record[key] !== "").map((key) => [key, record[key]]));
 }
 
-async function request(endpoint, params) {
-  let lastError;
-  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+// fetch() only says "fetch failed"; the reason (timeout, DNS, refused) is in the cause.
+function errorReason(error) {
+  const cause = error.cause?.code || error.cause?.message;
+  return cause ? `${error.message} (${cause})` : error.message;
+}
+
+async function request(endpoint, params, retryDelays = LIST_RETRY_DELAYS) {
+  for (let attempt = 0; ; attempt++) {
     try {
       const url = new URL(`${BASE_URL}/${endpoint}`);
       url.searchParams.set("serviceKey", serviceKey);
@@ -48,7 +57,7 @@ async function request(endpoint, params) {
       url.searchParams.set("_type", "json");
       for (const [key, item] of Object.entries(params)) url.searchParams.set(key, item);
 
-      const response = await fetch(url);
+      const response = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
       const code = payload?.response?.header?.resultCode ?? payload?.resultCode;
@@ -56,11 +65,12 @@ async function request(endpoint, params) {
       const item = payload?.response?.body?.items?.item;
       return Array.isArray(item) ? item : item && typeof item === "object" ? [item] : [];
     } catch (error) {
-      lastError = error;
-      await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
+      const reason = `${endpoint} ${JSON.stringify(params)} failed: ${errorReason(error)}`;
+      if (attempt >= retryDelays.length) throw new Error(reason);
+      console.warn(`${reason}; retrying in ${retryDelays[attempt]}s`);
+      await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt] * 1000));
     }
   }
-  throw new Error(`${endpoint} ${JSON.stringify(params)} failed: ${lastError.message}`);
 }
 
 async function mapLimit(items, task) {
@@ -134,11 +144,16 @@ const backfill = records.filter((record) => details[record.contentid]?.modifiedt
 const pending = [...changed, ...backfill];
 const batch = pending.slice(0, DETAIL_LIMIT);
 let fetched = 0;
+let empty = 0;
 let failed = 0;
 await mapLimit(batch, async (record) => {
   try {
-    const [common] = await request("detailCommon2", { contentId: record.contentid });
-    if (!common) throw new Error("empty detail");
+    const [common] = await request("detailCommon2", { contentId: record.contentid }, DETAIL_RETRY_DELAYS);
+    // TourAPI answers normally but with no item for places it has withdrawn.
+    if (!common) {
+      empty++;
+      return;
+    }
     details[record.contentid] = { ...pick(common, DETAIL_FIELDS), modifiedtime: record.modifiedtime, located: true };
     fetched++;
   } catch (error) {
@@ -146,14 +161,14 @@ await mapLimit(batch, async (record) => {
     console.warn(`detail ${record.contentid}: ${error.message}`);
   }
 });
-console.log(`details: fetched ${fetched}, failed ${failed}, still pending ${pending.length - fetched}`);
+console.log(`details: fetched ${fetched}, empty ${empty}, failed ${failed}, still pending ${pending.length - fetched}`);
 // Lifecycle summary (see docs/glossary.md): places without an overview get no page.
 const withOverview = records.filter((record) => details[record.contentid]?.overview).length;
 const noDetail = records.filter((record) => !details[record.contentid]).length;
 console.log(`status: ${withOverview} with overview, ${records.length - withOverview - noDetail} hidden (no overview), ${noDetail} awaiting detail`);
 const located = records.filter((record) => (record.mapx || details[record.contentid]?.mapx) && (record.lDongRegnCd || details[record.contentid]?.lDongRegnCd) && (record.lDongSignguCd || details[record.contentid]?.lDongSignguCd)).length;
 console.log(`location: ${located} of ${records.length} with coordinates and si-gun-gu, ${records.filter((record) => details[record.contentid] && !details[record.contentid].located).length} details awaiting location backfill`);
-if (batch.length && !fetched) {
+if (failed && !fetched && !empty) {
   console.error("No detail request succeeded (quota or key problem?); snapshot not written.");
   process.exit(1);
 }
