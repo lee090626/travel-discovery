@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { type Locale, localPath, periodEn, SITE_NAME_EN } from "@/lib/en-labels";
+import { languagePair } from "@/lib/en-travel";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { cityName, eventPeriod, getRegion, type ThemeSlug, type TravelItem } from "@/lib/travel";
 
@@ -45,16 +47,31 @@ export function robotsMeta(canIndex = Boolean(getSiteOrigin())): Metadata["robot
     : { index: false, follow: false };
 }
 
-export function pageMetadata(title: string, description: string, path: string, image?: string): Metadata {
+// 같은 내용의 한국어·영문 페이지를 서로 가리킨다. 둘 중 하나라도 색인되지 않으면 넣지 않는다.
+// 한국어도 영어도 아닌 방문자는 방한 외국인일 가능성이 커 x-default는 영문으로 둔다.
+function languageAlternates(url: string) {
+  const pair = languagePair(url);
+  if (!pair) return undefined;
+  return { ko: canonicalUrl(pair.ko), en: canonicalUrl(pair.en), "x-default": canonicalUrl(pair.en) };
+}
+
+/** path는 두 언어 모두 "/en"을 뺀 경로다. */
+export function pageMetadata(title: string, description: string, path: string, image?: string, locale: Locale = "ko"): Metadata {
   const text = clip(description);
-  const url = canonicalUrl(path);
-  const images = [image ? { url: image, alt: title } : { url: DEFAULT_SHARE_IMAGE, width: 1200, height: 630, alt: SITE_NAME }];
+  const localized = localPath(path, locale);
+  const url = canonicalUrl(localized);
+  const siteName = locale === "en" ? SITE_NAME_EN : SITE_NAME;
+  const images = [image ? { url: image, alt: title } : { url: DEFAULT_SHARE_IMAGE, width: 1200, height: 630, alt: siteName }];
   return {
     title,
     description: text,
-    alternates: { canonical: url, types: { "application/rss+xml": canonicalUrl("/rss.xml") } },
+    alternates: {
+      canonical: url,
+      languages: languageAlternates(localized),
+      types: locale === "ko" ? { "application/rss+xml": canonicalUrl("/rss.xml") } : undefined,
+    },
     robots: robotsMeta(),
-    openGraph: { title, description: text, url, siteName: SITE_NAME, locale: "ko_KR", type: "website", images },
+    openGraph: { title, description: text, url, siteName, locale: locale === "en" ? "en_US" : "ko_KR", type: "website", images },
     twitter: { card: "summary_large_image", title, description: text, images: [image ?? DEFAULT_SHARE_IMAGE] },
   };
 }
@@ -70,6 +87,23 @@ export function placeTitle(item: TravelItem) {
 export function placeDescription(item: TravelItem) {
   const facts = [eventPeriod(item), item.address].filter(Boolean).join(" · ");
   return [facts, item.description].filter(Boolean).join(". ") || item.title + "의 관광 정보를 확인해 보세요.";
+}
+
+// 영문 주소의 시·군, 없으면 구("Bundang-gu, Seongnam-si, Gyeonggi-do" → "Seongnam-si", "Yongsan-gu, Seoul" → "Yongsan-gu").
+export function districtEn(item: TravelItem) {
+  return (item.address?.match(/\b[A-Z][a-z]+-(?:si|gun)\b/) ?? item.address?.match(/\b[A-Z][a-z]+-gu\b/))?.[0];
+}
+
+export function placeTitleEn(item: TravelItem) {
+  const where = [districtEn(item), item.regionName].filter(Boolean).join(", ");
+  const kind = item.themeSlug === "events" ? "Dates & Location" : item.visitInfo?.some((fact) => fact.label === "Hours") ? "Hours & Address" : "Visitor Guide";
+  return item.title + ", " + where + " – " + kind;
+}
+
+export function placeDescriptionEn(item: TravelItem) {
+  const hours = item.visitInfo?.find((fact) => fact.label === "Hours")?.value;
+  const facts = [periodEn(item), hours && hours.length <= 60 ? hours : "", item.address].filter(Boolean).join(" · ");
+  return [facts, item.description].filter(Boolean).join(". ");
 }
 
 // TourAPI modifiedtime(YYYYMMDDhhmmss) 또는 YYYY-MM-DD를 Date로 바꾼다.
@@ -97,10 +131,23 @@ type Crumb = { name: string; path: string };
 const websiteId = () => canonicalUrl("/") + "#website";
 const organizationId = () => canonicalUrl("/") + "#organization";
 
-function breadcrumb(crumbs: Crumb[]) {
+const LANGUAGE: Record<Locale, string> = { ko: "ko-KR", en: "en" };
+
+function breadcrumb(crumbs: Crumb[], locale: Locale) {
   return {
     "@type": "BreadcrumbList",
-    itemListElement: [{ name: "홈", path: "/" }, ...crumbs].map((crumb, index) => ({ "@type": "ListItem", position: index + 1, name: crumb.name, item: canonicalUrl(crumb.path) })),
+    itemListElement: [{ name: locale === "en" ? "Home" : "홈", path: "/" }, ...crumbs].map((crumb, index) => ({ "@type": "ListItem", position: index + 1, name: crumb.name, item: canonicalUrl(localPath(crumb.path, locale)) })),
+  };
+}
+
+export function homeJsonLdEn(description: string) {
+  const url = canonicalUrl("/en");
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "Organization", "@id": organizationId(), name: SITE_NAME_EN, alternateName: SITE_NAME, url: canonicalUrl("/"), logo: canonicalUrl("/icon.png") },
+      { "@type": "WebPage", "@id": url, url, name: SITE_NAME_EN, inLanguage: "en", description, isPartOf: { "@id": websiteId() }, publisher: { "@id": organizationId() } },
+    ],
   };
 }
 
@@ -115,8 +162,8 @@ export function homeJsonLd() {
 }
 
 // 목록 페이지용 CollectionPage(ItemList) + BreadcrumbList. crumbs의 마지막이 현재 페이지다.
-export function listingJsonLd({ name, description, entries, crumbs, modified }: { name: string; description?: string; entries: Crumb[]; crumbs: Crumb[]; modified?: Date }) {
-  const url = canonicalUrl(crumbs[crumbs.length - 1].path);
+export function listingJsonLd({ name, description, entries, crumbs, modified, locale = "ko" }: { name: string; description?: string; entries: Crumb[]; crumbs: Crumb[]; modified?: Date; locale?: Locale }) {
+  const url = canonicalUrl(localPath(crumbs[crumbs.length - 1].path, locale));
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -126,17 +173,17 @@ export function listingJsonLd({ name, description, entries, crumbs, modified }: 
         url,
         name,
         description,
-        inLanguage: "ko-KR",
+        inLanguage: LANGUAGE[locale],
         isPartOf: { "@id": websiteId() },
         dateModified: modified?.toISOString(),
         mainEntity: {
           "@type": "ItemList",
           name,
           numberOfItems: entries.length,
-          itemListElement: entries.map((entry, index) => ({ "@type": "ListItem", position: index + 1, name: entry.name, url: canonicalUrl(entry.path) })),
+          itemListElement: entries.map((entry, index) => ({ "@type": "ListItem", position: index + 1, name: entry.name, url: canonicalUrl(localPath(entry.path, locale)) })),
         },
       },
-      breadcrumb(crumbs),
+      breadcrumb(crumbs, locale),
     ],
   };
 }
@@ -154,11 +201,12 @@ function placeType(item: TravelItem) {
 
 const isoDate = (v?: string) => (v && v.length === 8 ? v.slice(0, 4) + "-" + v.slice(4, 6) + "-" + v.slice(6, 8) : undefined);
 
-export function placeJsonLd(item: TravelItem) {
-  const url = canonicalUrl("/places/" + item.id);
+export function placeJsonLd(item: TravelItem, locale: Locale = "ko") {
+  const en = locale === "en";
+  const url = canonicalUrl(localPath("/places/" + item.id, locale));
   const type = placeType(item);
   const address = item.address
-    ? { "@type": "PostalAddress", addressCountry: "KR", addressRegion: item.regionName, addressLocality: cityName(item), streetAddress: item.address }
+    ? { "@type": "PostalAddress", addressCountry: "KR", addressRegion: item.regionName, addressLocality: en ? districtEn(item) : cityName(item), streetAddress: item.address }
     : undefined;
   const geo = item.location ? { "@type": "GeoCoordinates", latitude: item.location.lat, longitude: item.location.lng } : undefined;
   // 화면에 보이는 사진만 싣는다. 이용조건이 확인되지 않은 사진은 화면에도 없다.
@@ -182,8 +230,8 @@ export function placeJsonLd(item: TravelItem) {
         "@type": "WebPage",
         "@id": url,
         url,
-        name: placeTitle(item),
-        inLanguage: "ko-KR",
+        name: en ? placeTitleEn(item) : placeTitle(item),
+        inLanguage: LANGUAGE[locale],
         isPartOf: { "@id": websiteId() },
         dateModified: parseUpdatedAt(item.updatedAt)?.toISOString(),
         mainEntity: { "@id": url + "#place" },
@@ -191,10 +239,10 @@ export function placeJsonLd(item: TravelItem) {
       },
       entity,
       breadcrumb([
-        { name: "지역별", path: "/regions" },
-        ...(item.regionSlug ? [{ name: item.regionName, path: "/regions/" + item.regionSlug }] : []),
+        { name: en ? "Regions" : "지역별", path: "/regions" },
+        ...(item.regionSlug && (!en || languagePair("/regions/" + item.regionSlug)) ? [{ name: item.regionName, path: "/regions/" + item.regionSlug }] : []),
         { name: item.title, path: "/places/" + item.id },
-      ]),
+      ], locale),
     ],
   };
 }

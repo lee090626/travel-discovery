@@ -34,6 +34,7 @@ export async function GET() {
     ...(updated ? ["- 가장 최근 정보 수정일: " + new Date(updated.getTime() + 9 * 3600000).toISOString().slice(0, 10)] : []),
     "- 장소 상세 URL 형식: " + origin + "/places/{id}",
     "- 전체 목록: " + origin + "/sitemap.xml",
+    "- English edition: " + origin + "/en",
     "- 최근 바뀐 정보: " + origin + "/rss.xml",
     "- 운영 시간과 일정은 바뀔 수 있으니 방문 전 공식 안내를 확인해야 합니다.",
     "",

@@ -8,10 +8,12 @@ import { PlaceCardView } from "@/components/place-card";
 import { ShowMore } from "@/components/show-more";
 import type { Region, Theme, TravelItem } from "@/lib/travel";
 import { eventPeriod, getTheme, updatedDate } from "@/lib/travel";
+import { dateEn, type Locale, localPath, periodEn, THEME_NAMES_EN } from "@/lib/en-labels";
 import { RENTAL_URL, stayUrl, tourOffer } from "@/lib/affiliate";
 import { ShareButton } from "@/components/share-button";
 
-function publicNuriLabel(license: TravelItem["imageLicense"]) {
+function publicNuriLabel(license: TravelItem["imageLicense"], locale: Locale = "ko") {
+  if (locale === "en") return license === "Type1" ? "KOGL Type 1" : "KOGL Type 3";
   return license === "Type1" ? "공공누리 제1유형" : "공공누리 제3유형";
 }
 
@@ -165,40 +167,42 @@ export function RegionThemeNav({ regionSlug, themes, current }: { regionSlug: st
   );
 }
 
-export function PlaceCard({ item, hideRegion, hideTheme, distance }: { item: TravelItem; hideRegion?: boolean; hideTheme?: boolean; distance?: string }) {
+export function PlaceCard({ item, hideRegion, hideTheme, distance, locale = "ko" }: { item: TravelItem; hideRegion?: boolean; hideTheme?: boolean; distance?: string; locale?: Locale }) {
   const theme = getTheme(item.themeSlug);
   return (
     <PlaceCardView
       id={item.id}
       title={item.title}
       themeSlug={item.themeSlug}
-      themeName={hideTheme ? undefined : theme?.name}
+      themeName={hideTheme ? undefined : locale === "en" ? THEME_NAMES_EN[item.themeSlug] : theme?.name}
       icon={theme?.icon}
       regionName={hideRegion ? undefined : item.regionName}
-      period={eventPeriod(item)}
+      period={locale === "en" ? periodEn(item) : eventPeriod(item)}
       distance={distance}
+      href={locale === "en" ? localPath("/places/" + item.id, locale) : undefined}
       photoUrl={item.imageLicense ? item.imageUrl : undefined}
     />
   );
 }
 
-export function PlaceGallery({ item }: { item: TravelItem }) {
+export function PlaceGallery({ item, locale = "ko" }: { item: TravelItem; locale?: Locale }) {
+  const en = locale === "en";
   const cover = item.imageUrl && item.imageLicense
     ? { url: item.imageUrl, license: item.imageLicense, name: item.title }
     : undefined;
   const photos = item.photos?.length ? item.photos : cover ? [cover] : [];
   if (!photos.length) return null;
-  const licenses = [...new Set(photos.slice(0, 8).map((photo) => publicNuriLabel(photo.license)))].join(", ");
+  const licenses = [...new Set(photos.slice(0, 8).map((photo) => publicNuriLabel(photo.license, locale)))].join(", ");
 
   return (
     <>
-    <section className="detail-gallery" aria-label={item.title + " 사진"}>
+    <section className="detail-gallery" aria-label={item.title + (en ? " photos" : " 사진")}>
       {photos.slice(0, 8).map((photo, index) => (
         <figure className="detail-photo" key={photo.url}>
           <div className="detail-photo-image">
             <Image
               src={photo.url}
-              alt={photo.name ? item.title + " 사진: " + photo.name : item.title + " 관광 사진"}
+              alt={en ? item.title : photo.name ? item.title + " 사진: " + photo.name : item.title + " 관광 사진"}
               fill
               sizes="(max-width: 680px) 100vw, (max-width: 1000px) 50vw, 520px"
               // 첫 사진이 상세 페이지에서 가장 크게 보이는 요소라 늦게 불러오면 LCP가 밀린다.
@@ -207,55 +211,56 @@ export function PlaceGallery({ item }: { item: TravelItem }) {
               unoptimized
             />
           </div>
-          {photo.name && photo.name !== item.title ? <figcaption><span>{photo.name}</span></figcaption> : null}
+          {!en && photo.name && photo.name !== item.title ? <figcaption><span>{photo.name}</span></figcaption> : null}
         </figure>
       ))}
     </section>
-    <Text as="p" className="gallery-credit">사진: 한국관광공사 · {licenses}</Text>
+    <Text as="p" className="gallery-credit">{en ? "Photo: Korea Tourism Organization" : "사진: 한국관광공사"} · {licenses}</Text>
     </>
   );
 }
 
 // 페이지나 섹션 제목이 이미 지역·테마를 말하면 hideRegion·hideTheme로 카드마다 반복하지 않는다.
-export function PlaceList({ items, listId, hideRegion, hideTheme }: { items: TravelItem[]; listId?: string; hideRegion?: boolean; hideTheme?: boolean }) {
+export function PlaceList({ items, listId, hideRegion, hideTheme, locale }: { items: TravelItem[]; listId?: string; hideRegion?: boolean; hideTheme?: boolean; locale?: Locale }) {
   return (
-    <ShowMore listId={listId}>
-      {items.map((item) => <PlaceCard key={item.id} item={item} hideRegion={hideRegion} hideTheme={hideTheme} />)}
+    <ShowMore listId={listId} locale={locale}>
+      {items.map((item) => <PlaceCard key={item.id} item={item} hideRegion={hideRegion} hideTheme={hideTheme} locale={locale} />)}
     </ShowMore>
   );
 }
 
-export function NearbyList({ entries }: { entries: { item: TravelItem; km: number }[] }) {
+export function NearbyList({ entries, locale }: { entries: { item: TravelItem; km: number }[]; locale?: Locale }) {
   return (
-    <ShowMore listId="nearby">
+    <ShowMore listId="nearby" locale={locale}>
       {entries.map(({ item, km }) => (
-        <PlaceCard key={item.id} item={item} hideRegion distance={"직선거리 " + (km < 1 ? Math.max(10, Math.round(km * 100) * 10) + "m" : km.toFixed(1) + "km")} />
+        <PlaceCard key={item.id} item={item} hideRegion locale={locale} distance={(locale === "en" ? "" : "직선거리 ") + (km < 1 ? Math.max(10, Math.round(km * 100) * 10) + "m" : km.toFixed(1) + "km") + (locale === "en" ? " away" : "")} />
       ))}
     </ShowMore>
   );
 }
 
-export function SourceNote({ item }: { item: TravelItem }) {
+export function SourceNote({ item, locale = "ko" }: { item: TravelItem; locale?: Locale }) {
+  const en = locale === "en";
   const updated = updatedDate(item);
   return (
     <div className="source-note">
-      <span>정보 출처</span>
+      <span>{en ? "Source" : "정보 출처"}</span>
       <strong>{item.sourceName}</strong>
-      {updated ? <span>정보 수정일 <time dateTime={updated.replace(/\./g, "-")}>{updated}</time></span> : null}
+      {updated ? <span>{en ? "Updated" : "정보 수정일"} <time dateTime={updated.replace(/\./g, "-")}>{en ? dateEn(updated.replace(/\./g, "")) : updated}</time></span> : null}
       <Link href={item.sourceUrl} target="_blank" rel="noreferrer" isExternalLink>
-        원문 확인 <Icon name="arrow" size={15} />
+        {en ? "View source" : "원문 확인"} <Icon name="arrow" size={15} />
       </Link>
     </div>
   );
 }
 
 // 현재 페이지 이름은 바로 아래 제목에 있으므로, 상위 경로만 보여 준다. 상위 경로가 없으면 그리지 않는다.
-export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
+export function Breadcrumbs({ items, locale = "ko" }: { items: { label: string; href?: string }[]; locale?: Locale }) {
   const parents = items.filter((item) => item.href);
   if (!parents.length) return null;
   return (
-    <AstryxBreadcrumbs className="breadcrumbs" label="상위 경로">
-      <BreadcrumbItem href="/">홈</BreadcrumbItem>
+    <AstryxBreadcrumbs className="breadcrumbs" label={locale === "en" ? "Breadcrumb" : "상위 경로"}>
+      <BreadcrumbItem href={localPath("/", locale)}>{locale === "en" ? "Home" : "홈"}</BreadcrumbItem>
       {parents.map((item) => (
         <BreadcrumbItem key={item.label} href={item.href} isCurrent={false}>
           {item.label}

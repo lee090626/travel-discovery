@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, rmSync } from "node:fs";
 import { join, sep } from "node:path";
 
 const root = join(process.cwd(), "out");
-const places = join(root, "places") + sep;
+const places = [join(root, "places") + sep, join(root, "en", "places") + sep];
 const FILE_LIMIT = 20000;
 const WARN_AT = 18000;
 
@@ -24,7 +24,7 @@ for (const entry of readdirSync(root, { recursive: true, withFileTypes: true }))
   const file = join(entry.parentPath, entry.name);
   // 장소 페이지의 __next.* 조각은 링크를 미리 받을 때만 쓰는데, 장소 링크는 미리 받지 않는다(components/intent-link.tsx).
   // 장소가 수천 곳이라 조각을 남기면 파일 수 한도를 금방 넘는다. 이동할 때는 <페이지>.txt를 받는다.
-  const isPlaceSegment = file.startsWith(places) && entry.name.startsWith("__next.");
+  const isPlaceSegment = places.some((directory) => file.startsWith(directory)) && entry.name.startsWith("__next.");
   // __next._full.txt는 페이지 옆의 <페이지>.txt와 같은 내용이고, 브라우저는 <페이지>.txt만 받는다.
   // Next.js가 바뀌어 내용이 달라지면 지우지 않는다.
   if (isPlaceSegment || (entry.name === "__next._full.txt" && isCopyOfPageData(file, entry.parentPath))) {
