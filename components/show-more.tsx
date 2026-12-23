@@ -2,6 +2,7 @@
 
 import { Children, isValidElement, useEffect, useRef, useState, type ReactNode } from "react";
 import { loadPageValue, pageKeyOf, savePageValue } from "@/components/persist";
+import type { Locale } from "@/lib/en-labels";
 
 // 펼친 개수는 페이지별로 브라우저에 기억해, 뒤로 오거나 탭을 다시 열어도 유지한다.
 // 한 페이지에 목록이 여러 개면 listId로 구분해, 한 목록을 펼쳐도 다른 목록이 따라 펼쳐지지 않게 한다.
@@ -9,7 +10,7 @@ function pageKey(listId: string) {
   return pageKeyOf(window.location.pathname, window.location.search) + ":" + listId;
 }
 
-export function ShowMore({ children, step = 12, listId = "list" }: { children: ReactNode; step?: number; listId?: string }) {
+export function ShowMore({ children, step = 12, listId = "list", locale = "ko" }: { children: ReactNode; step?: number; listId?: string; locale?: Locale }) {
   const items = Children.toArray(children);
   const [visible, setVisible] = useState(step);
 
@@ -46,7 +47,7 @@ export function ShowMore({ children, step = 12, listId = "list" }: { children: R
       {visible < items.length ? (
         <div className="show-more">
           <button type="button" onClick={showMore}>
-            {Math.min(step, items.length - visible)}개 더 보기 <span aria-hidden="true">↓</span>
+            {locale === "en" ? "Show " + Math.min(step, items.length - visible) + " more" : Math.min(step, items.length - visible) + "개 더 보기"} <span aria-hidden="true">↓</span>
           </button>
         </div>
       ) : null}

@@ -203,14 +203,14 @@ export const SEED_ITEMS: TravelItem[] = [
   },
 ];
 
-type KtoRecord = Record<string, unknown>;
+export type KtoRecord = Record<string, unknown>;
 
 function value(record: KtoRecord, key: string) {
   const item = record[key];
   return typeof item === "string" || typeof item === "number" ? String(item).trim() : "";
 }
 
-function plainText(input: string) {
+export function plainText(input: string) {
   return input.replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim();
 }
 
@@ -272,7 +272,7 @@ function themeForApi(contentTypeId: string, category: string): ThemeSlug | null 
   return null;
 }
 
-function mapApiRecord(record: KtoRecord, region: Region): TravelItem | null {
+export function mapApiRecord(record: KtoRecord, region: Region): TravelItem | null {
   const id = value(record, "contentid");
   const title = plainText(value(record, "title"));
   const contentTypeId = value(record, "contenttypeid");
@@ -305,7 +305,7 @@ function mapApiRecord(record: KtoRecord, region: Region): TravelItem | null {
   };
 }
 
-function koreaDateKey(offsetDays = 0) {
+export function koreaDateKey(offsetDays = 0) {
   const timestamp = Date.now() + (offsetDays * 86400000) + (9 * 3600000);
   return new Date(timestamp).toISOString().slice(0, 10).replace(/-/g, "");
 }
@@ -320,7 +320,7 @@ type KtoSnapshot = {
 // 페이지 3천여 개가 저마다 전체 장소를 읽으므로, 같은 날짜의 변환 결과는 한 번만 만들어 함께 쓴다.
 const regionItemsCache = new Map<string, TravelItem[]>();
 
-function getKtoRegionItems(region: Region, ended = false) {
+export function getKtoRegionItems(region: Region, ended = false) {
   const today = koreaDateKey();
   const key = [region.slug, ended, today].join(":");
   let items = regionItemsCache.get(key);

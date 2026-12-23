@@ -103,3 +103,44 @@ test("장소 카드는 미리 받지 않고, 누르면 새로고침 없이 이�
   await expect(page.locator(".source-note")).toBeVisible();
   expect(documents).toBe(1);
 });
+
+test("영문판: 짝이 되는 한국어 페이지와 서로 가리키고, 제휴 링크가 규칙을 지킨다", async ({ page }) => {
+  await open(page, "/en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.locator(".place-card-link").first().click();
+  await expect(page).toHaveURL(/\/en\/places\//);
+  const englishPath = new URL(page.url()).pathname;
+
+  const offers = page.locator(".affiliate-note a");
+  expect(await offers.count()).toBeGreaterThan(0);
+  expect(await offers.count()).toBeLessThanOrEqual(2);
+  for (const offer of await offers.all()) {
+    await expect(offer).toHaveAttribute("rel", "sponsored noopener noreferrer");
+    await expect(offer).toHaveAttribute("target", "_blank");
+  }
+  await expect(page.locator(".affiliate-note")).toContainText("commission");
+
+  // 외부로 나가지 않게 이동만 막고, 클릭 기록이 남는지 본다.
+  const click = page.evaluate(() => new Promise((resolve) => {
+    document.addEventListener("click", (event) => event.preventDefault(), { once: true });
+    window.addEventListener("affiliate-click", (event) => resolve((event as CustomEvent).detail), { once: true });
+  }));
+  await offers.first().click();
+  expect(await click).toMatchObject({ page: englishPath, partner: expect.any(String), kind: expect.any(String) });
+
+  // 언어 전환은 홈이 아니라 같은 장소의 한국어 페이지로 가고, 다시 누르면 돌아온다.
+  await page.getByRole("link", { name: "한국어" }).click();
+  await expect(page).toHaveURL(/\/places\//);
+  expect(new URL(page.url()).pathname).not.toContain("/en/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ko");
+  await page.getByRole("link", { name: "English" }).click();
+  await expect.poll(() => new URL(page.url()).pathname).toBe(englishPath);
+});
+
+test("없는 주소는 404 화면을 보여 준다", async ({ request }) => {
+  const response = await request.get("/no-such-page");
+  expect(response.status()).toBe(404);
+  const html = await response.text();
+  expect(html).toContain("길을 잃었어요");
+  expect(html).toContain('href="/en"');
+});

@@ -10,7 +10,8 @@
     "build": "next build && node scripts/prune-export.mjs",
     "start": "next start",
     "data:fetch": "node --env-file=.env.local scripts/fetch-travel-data.mjs",
-    "typecheck": "tsc --noEmit",
+    "data:fetch:en": "node --env-file=.env.local scripts/fetch-english-data.mjs",
+    "typecheck":"tsc --noEmit",
     "lint": "sh scripts/lint-changed.sh && depcruise app components lib --config .dependency-cruiser.cjs",
     "test": "vitest run",
     "test:smoke": "playwright install chromium --only-shell && npm run build && playwright test"

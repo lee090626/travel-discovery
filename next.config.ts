@@ -9,6 +9,8 @@ if (process.env.NODE_ENV === "production" && !getSiteOrigin()) {
 const nextConfig: NextConfig = {
   output: "export",
   turbopack: { root: process.cwd() },
+  // 루트 레이아웃이 (ko)와 (en) 둘이라 404.html은 app/global-not-found.tsx로 만든다.
+  experimental: { globalNotFound: true },
   images: {
     unoptimized: true,
     remotePatterns: [{ protocol: "https", hostname: "tong.visitkorea.or.kr" }],

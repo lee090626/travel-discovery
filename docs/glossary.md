@@ -48,3 +48,22 @@
 ## 여행지 모음 (collection)
 
 직접 고른 장소 묶음. 소개 글(`intro`)과 팁(`tip`)을 직접 써서 이 사이트만의 내용을 담는다. 정의는 `lib/collections.ts`.
+
+## 영문판 (English edition)
+
+`/en` 아래 페이지. 한국어 장소를 전부 번역하지 않고, 영문 제목과 설명이 둘 다 있는 장소만 페이지로 만든다. 정의는 `lib/en-travel.ts`.
+
+- `data/kto-snapshot-en.json`: TourAPI 영문 서비스(EngService2) 수집본. `scripts/fetch-english-data.mjs`가 매일 갱신하며, 실패하면 이전 파일을 그대로 둔다. 최대 3,000곳(배포 파일 수 한도 때문), 한국어 짝이 없는 장소는 지역마다 최대 200곳(목록 페이지 크기 때문).
+- `data/en-curated.json`: 한국어 스냅샷의 사실만 직접 옮긴 소수. 수집본에 같은 장소가 있으면 수집본이 우선한다. 행사는 `eventStart`가 한국어 스냅샷의 시작일과 다르면(다음 회차로 바뀌면) 글을 빼고 noindex로 남긴다.
+- 짝: 영문 제목의 괄호 속 한국어 이름과 좌표(3km 이내)로 한국어 장소와 잇는다. 짝이 있으면 날짜·사진·위치는 한국어 스냅샷 값을 쓴다. 짝이 없는 장소의 주소는 `/en/places/e{영문 contentid}`이고, 나중에 짝을 찾아도 바뀌지 않는다(`pageId`).
+
+| 상태 | 조건 | 결과 |
+|---|---|---|
+| 색인 | 주소가 있고 설명이 120자 이상이며 끝나지 않음 | 목록, 사이트맵, hreflang에 포함 |
+| noindex | 끝난 행사, 주소가 없거나 설명이 짧은 장소 | 페이지는 남고 목록, 사이트맵, hreflang에서 빠짐 |
+| 없음 | 영문 제목이나 설명이 없음 | 페이지를 만들지 않음 |
+| 지역·테마 목록 | 색인되는 장소 3곳 이상 | 미만이면 만들지 않음 |
+
+## 영문판 제휴 링크
+
+`lib/affiliate.ts`의 `englishOffers`가 페이지마다 최대 두 개를 고른다. 제휴 승인 뒤 빌드 환경변수만 넣으면 된다: `AFFILIATE_AGODA`, `AFFILIATE_TRIPCOM`, `AFFILIATE_KLOOK`(형식은 파일 주석), `EN_TOURS_PARTNER=klook`, `EN_AFFILIATES=off`. 클릭 기록은 `components/affiliate-events.ts` 한 곳에서 내보낸다.

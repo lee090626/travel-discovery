@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getSiteOrigin, latestUpdate, parseUpdatedAt } from "@/lib/seo";
+import { getEnglishPages, getEnglishPlace } from "@/lib/en-travel";
 import { getCollections } from "@/lib/collections";
 import { getAllTravelItems, getAvailableRegions, getListedEventMonths, getRegionItems, getListedThemeGroups } from "@/lib/travel";
 
@@ -62,6 +63,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.5,
     });
+  }
+
+  for (const path of getEnglishPages()) {
+    const item = getEnglishPlace(path.replace("/en/places/", ""));
+    routes.push(item
+      ? { url: origin + path, lastModified: parseUpdatedAt(item.updatedAt), images: item.imageUrl && item.imageLicense ? [item.imageUrl] : undefined, changeFrequency: "monthly", priority: 0.5 }
+      : { url: origin + path, changeFrequency: "weekly", priority: 0.7 });
   }
 
   return routes;

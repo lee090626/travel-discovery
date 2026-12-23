@@ -9,7 +9,7 @@ import { type ComponentProps, useState } from "react";
 export function IntentLink({ onPointerEnter, onFocus, ...props }: ComponentProps<typeof NextLink>) {
   const [active, setActive] = useState(false);
   const path = typeof props.href === "string" ? props.href : props.href.pathname;
-  const canPrefetch = !path?.startsWith("/places/");
+  const canPrefetch = !/^(\/en)?\/places\//.test(path || "");
   return (
     <NextLink
       {...props}
