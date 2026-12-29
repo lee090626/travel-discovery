@@ -1,0 +1,19 @@
+[
+  {"slug":"seoul","areaCode":"1","name":"서울","shortName":"서울","en":"Seoul","city":"Seoul","stayUrl":"https://3ha.in/r/887774","tour":{"title":"서울 시내 역사 투어","url":"https://3ha.in/r/887797"}},
+  {"slug":"incheon","areaCode":"2","name":"인천","shortName":"인천","en":"Incheon","city":"Incheon","stayUrl":"https://3ha.in/r/887776","tour":{"title":"월미도 썬셋 불꽃 크루즈","url":"https://3ha.in/r/887961"}},
+  {"slug":"daejeon","areaCode":"3","name":"대전","shortName":"대전","en":"Daejeon","city":"Daejeon","stayUrl":"https://3ha.in/r/887777","tour":{"title":"대전 먹캉스 투어","url":"https://3ha.in/r/887800"}},
+  {"slug":"daegu","areaCode":"4","name":"대구","shortName":"대구","en":"Daegu","city":"Daegu","stayUrl":"https://3ha.in/r/887778","tour":{"title":"대구 이월드 자유이용권","url":"https://3ha.in/r/887952"}},
+  {"slug":"gwangju","areaCode":"5","name":"광주","shortName":"광주","en":"Gwangju","city":"Gwangju","stayUrl":"https://3ha.in/r/887780","tour":{"title":"5·18 사적지 인문 투어","url":"https://3ha.in/r/887953"}},
+  {"slug":"busan","areaCode":"6","name":"부산","shortName":"부산","en":"Busan","city":"Busan","stayUrl":"https://3ha.in/r/887781","tour":{"title":"부산투어패스","url":"https://3ha.in/r/887954"},"summary":"해변과 골목, 도시의 풍경을 함께 둘러볼 수 있어요."},
+  {"slug":"ulsan","areaCode":"7","name":"울산","shortName":"울산","en":"Ulsan","city":"Ulsan","stayUrl":"https://3ha.in/r/887782","tour":{"title":"울산 요트 투어","url":"https://3ha.in/r/887955"}},
+  {"slug":"sejong","areaCode":"8","name":"세종","shortName":"세종","en":"Sejong","city":"Daejeon","stayUrl":"https://3ha.in/r/887783","tour":{"title":"세종 공룡월드 이용권","url":"https://3ha.in/r/887956"}},
+  {"slug":"gyeonggi","areaCode":"31","name":"경기도","shortName":"경기도","en":"Gyeonggi","city":"Suwon-si","stayUrl":"https://3ha.in/r/887784","tour":{"title":"경기투어패스 통합이용권","url":"https://3ha.in/r/887806"}},
+  {"slug":"gangwon","areaCode":"32","name":"강원특별자치도","shortName":"강원도","en":"Gangwon","city":"Gangneung-si","stayUrl":"https://3ha.in/r/887785","tour":{"title":"강릉 여행 투어","url":"https://3ha.in/r/887807"},"summary":"동해 바다와 호수, 역사 공간을 따라 여행을 계획해 보세요."},
+  {"slug":"chungbuk","areaCode":"33","name":"충청북도","shortName":"충북","en":"Chungbuk","city":"Cheongju-si","stayUrl":"https://3ha.in/r/887787","tour":{"title":"단양투어패스","url":"https://3ha.in/r/887957"}},
+  {"slug":"chungnam","areaCode":"34","name":"충청남도","shortName":"충남","en":"Chungnam","city":"Cheonan-si","stayUrl":"https://3ha.in/r/887789","tour":{"title":"충남투어패스 통합권","url":"https://3ha.in/r/887809"}},
+  {"slug":"gyeongbuk","areaCode":"35","name":"경상북도","shortName":"경북","en":"Gyeongbuk","city":"Gyeongju-si","stayUrl":"https://3ha.in/r/887790","tour":{"title":"경북투어패스 신라","url":"https://3ha.in/r/887810"}},
+  {"slug":"gyeongnam","areaCode":"36","name":"경상남도","shortName":"경남","en":"Gyeongnam","city":"Changwon-si","stayUrl":"https://3ha.in/r/887792","tour":{"title":"창원투어패스","url":"https://3ha.in/r/887812"}},
+  {"slug":"jeonbuk","areaCode":"37","name":"전북특별자치도","shortName":"전북","en":"Jeonbuk","city":"Jeonju-si","stayUrl":"https://3ha.in/r/887793","tour":{"title":"전북투어패스 프리미엄권","url":"https://3ha.in/r/887813"},"summary":"한옥마을과 전통문화가 있는 전주를 중심으로 둘러보세요."},
+  {"slug":"jeonnam","areaCode":"38","name":"전라남도","shortName":"전남","en":"Jeonnam","city":"Yeosu-si","stayUrl":"https://3ha.in/r/887794","tour":{"title":"여수투어패스","url":"https://3ha.in/r/887958"}},
+  {"slug":"jeju","areaCode":"39","name":"제주특별자치도","shortName":"제주도","en":"Jeju","city":"Jeju","stayUrl":"https://3ha.in/r/887795","tour":{"title":"제주 프라이빗 자유 투어","url":"https://3ha.in/r/887815"}}
+]
