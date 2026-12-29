@@ -37,7 +37,7 @@ export function ShareButton({ title, text }: { title: string; text?: string }) {
 
   return (
     <div className="share">
-      <button type="button" className="share-button" onClick={share}>{result === "copied" ? "복사했어요" : "친구에게 공유하기"}</button>
+      <button type="button" className="share-button" onClick={share}>{result === "copied" ? "복사했어요" : "공유하기"}</button>
       <p className="share-status" role="status">{SHARE_STATUS[result]}</p>
       {/* 인앱 브라우저처럼 주소창이 없는 곳에서도 직접 복사할 수 있게 주소를 보여 준다. */}
       {result === "failed" ? <p className="share-url">{window.location.href}</p> : null}
@@ -45,7 +45,7 @@ export function ShareButton({ title, text }: { title: string; text?: string }) {
   );
 }
 
-const STEP = 12;
+const STEP = 24;
 
 /** 펼친 개수는 페이지와 listId별로 브라우저에 기억해, 뒤로 오거나 탭을 다시 열어도 유지한다. */
 export function ShowMore({ children, listId = "list", locale = "ko" }: { children: ReactNode; listId?: string; locale?: Locale }) {

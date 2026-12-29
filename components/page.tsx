@@ -5,10 +5,10 @@ import type { Metadata, MetadataRoute } from "next";
 import { notFound } from "next/navigation";
 import { domainToUnicode } from "node:url";
 import type { ReactNode } from "react";
-import { Icon } from "@/components/icons";
+import { Icon, type IconName } from "@/components/icons";
 import { Breadcrumbs, JsonLd, Mascot, type MascotName, PlaceList, PlacePhoto, SourceNote } from "@/components/ui";
 import { ShareButton } from "@/components/widgets";
-import { eventPeriod, type Locale, parseDate, periodEn } from "@/lib/format";
+import { directions, eventPeriod, type Locale, parseDate, periodEn } from "@/lib/format";
 import { type Crumb, latestUpdate, listingJsonLd, NOINDEX, pageMetadata, placeCrumbs, placeDescription, placeDescriptionEn, placeJsonLd, placeTitle, placeTitleEn } from "@/lib/seo";
 import { getNearbyItems, getTheme, type TravelItem } from "@/lib/travel";
 
@@ -38,7 +38,7 @@ type Listing = {
   description: string;
   /** 구조화 데이터의 이름과 설명. 비우면 title과 description을 쓴다. */
   name?: string;
-  about?: string;
+  jsonDescription?: string;
   /** 마지막이 현재 페이지다. */
   crumbs: Crumb[];
   /** 구조화 데이터에 싣는 목록. items를 주면 그 장소들과 수정일을 쓴다. */
@@ -47,8 +47,10 @@ type Listing = {
   noindex?: boolean;
   sitemap?: SitemapEntry;
   heading: ReactNode;
+  /** 제목 아래 한두 줄. 목록을 첫 화면에서 밀어내지 않게 짧은 글만 둔다. */
   lead?: string;
-  tip?: string;
+  /** 목록 아래에 두는 긴 설명. lead도 없으면 description을 쓴다. */
+  about?: string;
   mascot?: MascotName;
   banner?: boolean;
   share?: string;
@@ -56,36 +58,36 @@ type Listing = {
 };
 
 /** 지역·테마·행사·모음처럼 소개글 아래에 목록이 이어지는 페이지. */
-export function listing({ locale = "ko", title, description, name = title, about = description, crumbs, items = [], entries, noindex, sitemap, heading, lead = description, tip, mascot, banner, share, content }: Listing): Page {
+export function listing({ locale = "ko", title, description, name = title, jsonDescription = description, crumbs, items = [], entries, noindex, sitemap, heading, lead, about = lead ? undefined : description, mascot, banner, share, content }: Listing): Page {
   const { path } = crumbs[crumbs.length - 1];
   const modified = latestUpdate(items);
   const metadata = pageMetadata(title, description, path, undefined, locale);
   const image = mascot ? <Mascot name={mascot} locale={locale} /> : null;
-  const intro = (
-    <>
-      <Heading level={1}>{heading}</Heading>
-      <Text as="p">{lead}</Text>
-      {tip ? <Text as="p" className="collection-tip">{tip}</Text> : null}
-      {share ? <ShareButton title={share} /> : null}
-    </>
-  );
   return {
     path,
     metadata: noindex ? { ...metadata, robots: NOINDEX } : metadata,
     sitemap: noindex ? undefined : { lastModified: modified, changeFrequency: "weekly", priority: 0.7, ...sitemap },
     body: () => (
       <div className="page-container listing-page">
-        <JsonLd data={listingJsonLd({ name, description: about || undefined, entries: entries ?? items.map((item) => ({ name: item.title, path: "/places/" + item.id })), crumbs, modified, locale })} />
+        <JsonLd data={listingJsonLd({ name, description: jsonDescription || undefined, entries: entries ?? items.map((item) => ({ name: item.title, path: "/places/" + item.id })), crumbs, modified, locale })} />
         <Breadcrumbs crumbs={crumbs} locale={locale} />
-        {banner ? <header className="region-banner"><div>{intro}</div>{image}</header> : <header className="page-intro">{image}{intro}</header>}
+        <header className={"page-intro" + (banner ? " is-banner" : "")}>
+          {image}
+          <div>
+            <Heading level={1}>{heading}</Heading>
+            {lead ? <Text as="p">{lead}</Text> : null}
+          </div>
+          {share ? <ShareButton title={share} /> : null}
+        </header>
         {content()}
+        {about ? <Text as="p" className="page-about">{about}</Text> : null}
       </div>
     ),
   };
 }
 
-export const Block = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="content-section" aria-label={title}>
+export const Block = ({ id, title, children }: { id?: string; title: string; children: ReactNode }) => (
+  <section id={id} className="content-section" aria-label={title}>
     <Heading level={2}>{title}</Heading>
     {children}
   </section>
@@ -96,6 +98,21 @@ type Fact = { label: string; value?: ReactNode; lang?: string };
 /** 링크 문구로 "홈페이지"를 한 번 더 쓰지 않고, 어디로 가는지 알 수 있는 주소를 보여 준다. */
 const Homepage = ({ url }: { url: string }) => <Link href={url} target="_blank" rel="noopener noreferrer" isExternalLink>{domainToUnicode(new URL(url).hostname).replace(/^www\./, "")}</Link>;
 
+/** kind는 버튼의 종류. "nearby"만 같은 페이지 안으로 간다. ad면 광고 링크다. */
+type Action = { kind: "route" | "call" | "homepage" | "nearby" | "stay"; label: string; href: string; icon: IconName; ad?: boolean };
+
+function PlaceActions({ actions, share, label }: { actions: Action[]; share: ReactNode; label: string }) {
+  return (
+    <nav className="place-actions" aria-label={label}>
+      {actions.map(({ kind, label: text, href, icon, ad }) => {
+        const external = kind !== "nearby" && kind !== "call" ? { target: "_blank", rel: (ad ? "sponsored nofollow " : "") + "noopener noreferrer" } : {};
+        return <a key={kind} className={"theme-pill" + (kind === "route" ? " route-link" : "")} data-kind={kind} href={href} {...external}><Icon name={icon} size={18} />{text}</a>;
+      })}
+      {share}
+    </nav>
+  );
+}
+
 type Place = {
   locale?: Locale;
   item: TravelItem;
@@ -104,6 +121,8 @@ type Place = {
   facts: Fact[];
   endedNote: ReactNode;
   offers: ReactNode;
+  /** 누르면 바로 다음 일로 이어지는 버튼. 끝난 행사에는 없다. */
+  actions?: Action[];
   relatedTitle: string;
   /** 근처·관련 장소를 고를 전체 목록과, 관련 장소로 볼 조건 */
   all: TravelItem[];
@@ -114,7 +133,7 @@ type Place = {
 };
 
 /** 장소 상세 페이지. 끝난 행사는 404 대신 noindex로 두어 검색 결과에서 자연스럽게 빠지게 한다. */
-export function placePage({ locale = "ko", item, ended, indexed = !ended, facts, endedNote, offers, relatedTitle, all, isRelated, before, after }: Place): Page {
+export function placePage({ locale = "ko", item, ended, indexed = !ended, facts, endedNote, offers, actions = [], relatedTitle, all, isRelated, before, after }: Place): Page {
   const en = locale === "en";
   const path = "/places/" + item.id;
   const title = (ended ? (en ? "[Ended] " : "[종료] ") : "") + (en ? placeTitleEn : placeTitle)(item);
@@ -122,6 +141,7 @@ export function placePage({ locale = "ko", item, ended, indexed = !ended, facts,
   const theme = getTheme(item.themeSlug);
   const period = en ? periodEn(item) : eventPeriod(item);
   const crumbs = placeCrumbs(item, locale);
+  const phone = item.telephone?.match(/0\d{1,3}-\d{3,4}-\d{4}|1\d{3}-\d{4}/)?.[0];
   const homepage: Fact = { label: en ? "Website" : "홈페이지", value: item.homepageUrl && <Homepage url={item.homepageUrl} /> };
   const shown = [...facts, homepage].filter((fact) => fact.value);
 
@@ -131,6 +151,13 @@ export function placePage({ locale = "ko", item, ended, indexed = !ended, facts,
     const peers = all.filter(isRelated);
     const start = en ? 0 : peers.indexOf(item) + 1;
     const related = [...peers.slice(start), ...peers.slice(0, start)].filter(({ id }) => id !== item.id && !nearby.some((entry) => entry.item.id === id)).slice(0, 4);
+    const buttons: Action[] = ended ? [] : [
+      { kind: "route", icon: "route", ...directions(item, locale) },
+      ...(phone ? [{ kind: "call", icon: "phone", label: en ? "Call" : "전화", href: "tel:" + phone } as const] : []),
+      ...(item.homepageUrl ? [{ kind: "homepage", icon: "home", label: en ? "Website" : "홈페이지", href: item.homepageUrl } as const] : []),
+      ...(nearby.length ? [{ kind: "nearby", icon: "pin", label: en ? "Nearby" : "근처 " + nearby.length + "곳", href: "#nearby" } as const] : []),
+      ...actions,
+    ];
     return (
       <div className="page-container detail-page">
         <JsonLd data={placeJsonLd(item, locale)} />
@@ -145,7 +172,7 @@ export function placePage({ locale = "ko", item, ended, indexed = !ended, facts,
               {period ? <span>{period}</span> : null}
             </div>
             <Heading level={1}>{item.title}</Heading>
-            {en ? null : <ShareButton title={item.title} text={period ? item.title + " (" + period + ")" : undefined} />}
+            <PlaceActions actions={buttons} label={en ? "Quick actions" : "바로 하기"} share={en ? null : <ShareButton title={item.title} text={period ? item.title + " (" + period + ")" : undefined} />} />
           </header>
           {ended ? <div className="planning-note" role="status">{en ? null : <Icon name="landmark" size={18} />}<Text as="p">{endedNote}</Text></div> : null}
           <PlacePhoto item={item} locale={locale} />
@@ -159,7 +186,7 @@ export function placePage({ locale = "ko", item, ended, indexed = !ended, facts,
           {offers}
           <SourceNote item={item} locale={locale} />
           {after}
-          {nearby.length ? <Block title={en ? "Near " + item.title : item.title + " 근처 가볼만한 곳"}><PlaceList items={nearby.map(({ item: place, km }) => ({ ...place, km }))} listId="nearby" hideRegion locale={locale} /></Block> : null}
+          {nearby.length ? <Block id="nearby" title={en ? "Near " + item.title : item.title + " 근처 가볼만한 곳"}><PlaceList items={nearby.map(({ item: place, km }) => ({ ...place, km }))} listId="nearby" hideRegion locale={locale} /></Block> : null}
           {related.length ? <Block title={relatedTitle}><PlaceList items={related} listId="related" hideRegion hideTheme={!en} locale={locale} /></Block> : null}
         </article>
       </div>
