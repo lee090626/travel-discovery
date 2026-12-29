@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getSiteOrigin } from "@/lib/seo";
+import { getSiteOrigin } from "@/lib/site-origin";
 
 export const dynamic = "force-static";
 
@@ -9,8 +9,5 @@ const AI_CRAWLERS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Cl
 export default function robots(): MetadataRoute.Robots {
   const origin = getSiteOrigin();
   if (!origin) return { rules: { userAgent: "*", disallow: "/" } };
-  return {
-    rules: [{ userAgent: "*", allow: "/" }, { userAgent: AI_CRAWLERS, allow: "/" }],
-    sitemap: origin + "/sitemap.xml",
-  };
+  return { rules: [{ userAgent: "*", allow: "/" }, { userAgent: AI_CRAWLERS, allow: "/" }], sitemap: origin + "/sitemap.xml" };
 }

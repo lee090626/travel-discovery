@@ -46,7 +46,7 @@ Every rule an agent must follow, and what fails when it is broken. Add a row eac
 | Rule | Enforced by |
 |---|---|
 | Types check | `npm run typecheck` (`tsc --noEmit`); CI on every PR |
-| New or edited files pass Biome recommended rules (`useTemplate`, `noImgElement` off; pre-existing files only checked once edited) | `npm run lint` (`scripts/lint-changed.sh`); CI on every PR |
+| Code in `app`, `components`, `lib` and `scripts` passes Biome recommended rules (`useTemplate`, `noImgElement` off) | `npm run lint` (`biome.json`); CI on every PR |
 | No circular imports; `app`/`components`/`lib` never import devDependencies | `npm run lint` (`.dependency-cruiser.cjs`); CI on every PR |
 | Event date grouping, snapshot loading, page titles, JSON-LD and summaries behave | `npm test` (`lib/travel.test.ts`, `lib/seo.test.ts`); CI on every PR |
 | The daily data refresh retries short TourAPI outages, saves when details come back empty, and writes nothing when the API stays down | `npm test` (`scripts/fetch-travel-data.test.ts`); CI on every PR |
