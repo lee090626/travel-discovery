@@ -22,7 +22,7 @@ const isIndexed = (path: string) => getEnglishPages().includes(localPath(path, l
 const HOME_TITLE = "Korea Travel Guide: Places to Visit & Festivals | Bbolbbol";
 const homeDescription = all.length - festivals.length + " places to visit and " + festivals.length + " current or upcoming festivals in Korea, with addresses in English and Korean, dates and nearby stops. Based on Korea Tourism Organization data.";
 // 일 년 내내 이어지는 상설 공연보다 곧 끝나는 축제를 먼저 보여 준다.
-const soon = [...weekend, ...nextMonth].sort((a, b) => (a.eventEndDate || "").localeCompare(b.eventEndDate || "") || (b.eventStartDate || "").localeCompare(a.eventStartDate || "")).slice(0, 4);
+const soon = [...weekend, ...nextMonth].sort((a, b) => (a.eventEndDate || "").localeCompare(b.eventEndDate || "") || (b.eventStartDate || "").localeCompare(a.eventStartDate || "")).slice(0, 6);
 
 const home: Page = {
   path: "/",
@@ -33,13 +33,15 @@ const home: Page = {
       <JsonLd data={homeJsonLd(locale, homeDescription)} />
       <header className="page-intro">
         <Mascot name="mascot" locale={locale} />
-        <Heading level={1}>Where to go in Korea</Heading>
-        <Text as="p">{homeDescription}</Text>
+        <div><Heading level={1}>Where to go in Korea</Heading></div>
       </header>
-      {soon.length ? <Section title="Festivals on now and coming up" href="/en/events" linkLabel="All festivals"><PlaceList items={soon} listId="events" hideTheme locale={locale} /></Section> : null}
-      <Section title="Browse by region" href="/en/regions" linkLabel="All regions"><Pills links={regions.map(({ slug, name, items }) => ({ href: "/en/regions/" + slug, label: name + " · " + items.length }))} /></Section>
-      <Section title="Browse by interest"><Pills links={themes.map(({ theme }) => ({ href: "/en/themes/" + theme.slug, label: theme.en }))} /></Section>
-      <Section className="last-section" title="Places to visit"><PlaceList items={all.filter((item) => item.themeSlug !== "events" && item.imageUrl).slice(0, 8)} listId="places" locale={locale} /></Section>
+      <nav className="page-tabs" aria-label="Browse by region"><Pills links={regions.map(({ slug, name, items }) => ({ href: "/en/regions/" + slug, label: name + " " + items.length }))} /></nav>
+      <div className="home-columns">
+        {soon.length ? <Section className="compact" title="Festivals on now and next" href="/en/events" linkLabel="All festivals"><PlaceList items={soon} listId="events" hideTheme locale={locale} /></Section> : null}
+        <Section className="compact" title="Places to visit" href="/en/regions" linkLabel="All regions"><PlaceList items={all.filter((item) => item.themeSlug !== "events" && item.imageUrl).slice(0, 8)} listId="places" locale={locale} /></Section>
+      </div>
+      <Section className="last-section" title="Browse by interest"><Pills links={themes.map(({ theme }) => ({ href: "/en/themes/" + theme.slug, label: theme.en }))} /></Section>
+      <Text as="p" className="page-about">{homeDescription}</Text>
     </div>
   ),
 };

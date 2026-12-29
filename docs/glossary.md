@@ -47,6 +47,8 @@
 
 사이트의 모든 화면은 `Page` 하나(`components/page.tsx`)이고, `components/pages-ko.tsx`의 `koreanPages`와 `components/pages-en.tsx`의 `englishPages`에 모인다. 주소, 메타데이터, 사이트맵, 구조화 데이터가 모두 여기서 나온다. 라우트 파일은 언어마다 하나(`[[...path]]/page.tsx`)뿐이라, 새 페이지는 이 목록에 더한다. 지역 이름과 제휴 주소는 `data/regions.json`에 둔다.
 
+목록이 휴대폰 첫 화면에서 바로 보여야 한다. 그래서 제목 아래(`lead`)에는 한두 줄만 두고, 긴 설명(`about`)은 목록 아래에 둔다. 장소 페이지에서 바로 이어지는 일(길찾기, 전화, 홈페이지, 근처, 숙소 광고)은 `placePage`의 버튼 줄에 모은다. 검색창의 바로 가기는 `suggestions`(`/suggest.json`)에서 나온다.
+
 매일 갱신이 끝나면 `scripts/notify-indexnow.mjs`가 배포 전후의 사이트맵을 비교해 바뀐 주소만 IndexNow(네이버, Bing 등)에 알린다. 사이트 주소를 바꾸면 `.github/workflows/refresh-travel-data.yml`의 `SITE_URL`도 바꾼다.
 
 ## 여행지 모음 (collection)

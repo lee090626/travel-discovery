@@ -3,8 +3,6 @@
 import { Link } from "@astryxdesign/core/Link";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Icon } from "@/components/icons";
-import { PlaceCard } from "@/components/place-card";
 import { clearVisits, loadVisits, recordVisit, restoreVisits, topRegion, type Visit } from "@/components/visit-history";
 
 /** 상세 페이지를 연 사실만 이 기기에 남긴다. 화면에는 아무것도 그리지 않는다. */
@@ -14,7 +12,7 @@ export function VisitRecorder({ visit }: { visit: Omit<Visit, "at"> }) {
   return null;
 }
 
-/** 이 기기에서 본 장소로 만드는 홈의 이어 보기 구역. 서버 HTML은 모두에게 같아야 하므로 화면이 뜬 뒤에 나타난다. */
+/** 이 기기에서 본 장소로 만드는 홈의 이어 보기 줄. 서버 HTML은 모두에게 같아야 하므로 화면이 뜬 뒤에 나타난다. */
 export function RecentVisits() {
   const [visits, setVisits] = useState<Visit[]>([]);
   const [cleared, setCleared] = useState<Visit[]>([]);
@@ -47,22 +45,16 @@ export function RecentVisits() {
         {cleared.length ? <button type="button" ref={undoRef} className="text-link" onClick={() => show(restoreVisits(cleared), [], "기록을 되돌렸어요.")}>되돌리기</button> : null}
       </div>
       {visits.length ? (
-        <section className="content-section rail" aria-labelledby="recent-visits-title">
-          <div className="section-heading">
-            <div>
-              <h2 id="recent-visits-title">최근 본 여행지</h2>
-              <p>이 기기에서 열어 본 곳이에요. 다른 곳으로 보내지 않아요.</p>
-            </div>
+        <section className="recent-visits" aria-labelledby="recent-visits-title">
+          <div>
+            <h2 id="recent-visits-title">최근 본 여행지</h2>
+            <span>이 기기에만 저장돼요.</span>
             <button type="button" ref={clearRef} className="text-link" onClick={clear}>이 목록 지우기</button>
           </div>
-          <div className="place-list">
-            {visits.slice(0, 4).map(({ id, title, themeName, imageUrl, regionName, period }) => <PlaceCard key={id} title={title} themeName={themeName} imageUrl={imageUrl} href={"/places/" + id} meta={[regionName, period]} />)}
+          <div className="theme-pills">
+            {visits.slice(0, 4).map(({ id, title }) => <Link key={id} className="theme-pill" href={"/places/" + id}>{title}</Link>)}
+            {region ? <Link className="theme-pill" href={"/regions/" + region.slug}>{region.name} 여행지 모두 보기</Link> : null}
           </div>
-          {region ? (
-            <p className="recent-visits-region">
-              {region.name} 여행지를 {region.count}곳 봤어요. <Link className="text-link" href={"/regions/" + region.slug}>{region.name} 여행지 모두 보기<Icon name="arrow" size={17} /></Link>
-            </p>
-          ) : null}
         </section>
       ) : null}
     </>
