@@ -39,6 +39,9 @@ function sharing(locale: Locale, extra: { title?: string; description?: string; 
   };
 }
 
+// Bing Webmaster Tools 소유 확인. 공개되는 값이고, 지우면 확인이 풀린다.
+const BING_SITE_VERIFICATION = "D2F0DF72E0EC7B5C0F8738DCA6C53A4A";
+
 /** 루트 레이아웃의 기본값. 검색엔진 소유 확인 코드는 빌드 환경변수로 넣는다. */
 export function rootMetadata(locale: Locale): Metadata {
   const { name, title, description } = SITE[locale];
@@ -48,7 +51,7 @@ export function rootMetadata(locale: Locale): Metadata {
     title: { default: title, template: "%s | " + name },
     description,
     ...sharing(locale, {}),
-    verification: { google: process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined, other: naver ? { "naver-site-verification": naver } : undefined },
+    verification: { google: process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined, other: { "msvalidate.01": BING_SITE_VERIFICATION, ...(naver ? { "naver-site-verification": naver } : {}) } },
   };
 }
 
